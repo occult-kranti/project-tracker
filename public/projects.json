@@ -1,0 +1,195 @@
+{
+  "projects": [
+    {
+      "id": "icip",
+      "name": "ICIP",
+      "description": "India Corporate Intelligence Platform — tracking NSE/BSE companies with maps, networks, political connections.",
+      "longDescription": "A comprehensive corporate intelligence platform focused on Indian public companies. Features interactive maps showing geographic distribution of corporate headquarters, network graphs visualizing inter-company relationships and board connections, political connection mapping, and financial data aggregation from NSE/BSE sources. Built with modern web technologies for performance and scalability.",
+      "status": "active",
+      "progress": 65,
+      "techStack": ["React", "TypeScript", "Vite", "Tailwind", "D3.js", "Mapbox"],
+      "githubRepo": "occult-kranti/icip",
+      "deployedUrl": "https://occult-kranti.github.io/icip",
+      "roadmap": [
+        { "phase": "MVP", "status": "complete", "date": "2026-06-01", "description": "Basic company search and listing" },
+        { "phase": "Maps Integration", "status": "in_progress", "date": "2026-08-01", "description": "Interactive map with company locations" },
+        { "phase": "Network Graphs", "status": "pending", "date": "2026-09-01", "description": "D3.js force-directed graphs for connections" },
+        { "phase": "Political Connections", "status": "pending", "date": "2026-10-01", "description": "Map politician-corporate relationships" },
+        { "phase": "Data Pipeline", "status": "pending", "date": "2026-11-01", "description": "Automated NSE/BSE data ingestion" }
+      ],
+      "logicalFlaws": [
+        { "check": "Has README", "status": "pass" },
+        { "check": "Has CI/CD", "status": "fail" },
+        { "check": "Has Tests", "status": "fail" },
+        { "check": "Has Documentation", "status": "warning" },
+        { "check": "Has Contributing Guide", "status": "fail" },
+        { "check": "Has License", "status": "pass" },
+        { "check": "Has Issue Templates", "status": "fail" },
+        { "check": "Dependency Up-to-Date", "status": "warning" }
+      ],
+      "nextSteps": ["Set up GitHub Actions CI/CD", "Add unit tests with Vitest", "Write API documentation", "Implement data pipeline"],
+      "createdAt": "2026-04-15",
+      "updatedAt": "2026-08-10",
+      "category": "Data Platform",
+      "priority": "high"
+    },
+    {
+      "id": "wardrobe-tracker",
+      "name": "Wardrobe Tracker",
+      "description": "Personal wardrobe management app with outfit suggestions, cost-per-wear tracking, and style analytics.",
+      "longDescription": "A smart wardrobe management application that helps track clothing inventory, suggests outfits based on weather and occasion, calculates cost-per-wear to identify best value purchases, and provides style analytics. Includes photo upload, categorization, and seasonal rotation suggestions.",
+      "status": "active",
+      "progress": 40,
+      "techStack": ["React", "TypeScript", "Vite", "Tailwind", "IndexedDB"],
+      "githubRepo": "occult-kranti/wardrobe-tracker",
+      "deployedUrl": "https://occult-kranti.github.io/wardrobe-tracker",
+      "roadmap": [
+        { "phase": "Inventory", "status": "complete", "date": "2026-05-01", "description": "Add/edit/delete clothing items" },
+        { "phase": "Outfit Suggestions", "status": "in_progress", "date": "2026-08-15", "description": "AI-powered outfit recommendations" },
+        { "phase": "Cost Analytics", "status": "pending", "date": "2026-09-15", "description": "Track cost-per-wear and value" },
+        { "phase": "Weather Integration", "status": "pending", "date": "2026-10-15", "description": "Suggest outfits based on weather" }
+      ],
+      "logicalFlaws": [
+        { "check": "Has README", "status": "pass" },
+        { "check": "Has CI/CD", "status": "fail" },
+        { "check": "Has Tests", "status": "fail" },
+        { "check": "Has Documentation", "status": "warning" },
+        { "check": "Has Contributing Guide", "status": "not_applicable" },
+        { "check": "Has License", "status": "pass" },
+        { "check": "Has Issue Templates", "status": "fail" },
+        { "check": "Dependency Up-to-Date", "status": "pass" }
+      ],
+      "nextSteps": ["Implement outfit suggestion algorithm", "Add photo capture/upload", "Create cost analytics dashboard"],
+      "createdAt": "2026-05-01",
+      "updatedAt": "2026-08-05",
+      "category": "Personal Tool",
+      "priority": "medium"
+    },
+    {
+      "id": "project-tracker",
+      "name": "Project Tracker",
+      "description": "This very dashboard — tracks all projects with GitHub integration, roadmaps, and logical flaw detection.",
+      "longDescription": "A self-referential project tracking dashboard that monitors all of occult-kranti's projects. Integrates with GitHub API for live data, visualizes roadmaps and timelines, detects logical flaws in project planning, and provides a command palette for quick navigation.",
+      "status": "active",
+      "progress": 80,
+      "techStack": ["React", "TypeScript", "Vite", "Tailwind", "Recharts", "date-fns"],
+      "githubRepo": "occult-kranti/project-tracker",
+      "deployedUrl": "https://occult-kranti.github.io/project-tracker",
+      "roadmap": [
+        { "phase": "Scaffold", "status": "complete", "date": "2026-08-12", "description": "Vite + React + Tailwind setup" },
+        { "phase": "Core UI", "status": "complete", "date": "2026-08-12", "description": "Dashboard, projects, detail views" },
+        { "phase": "GitHub Integration", "status": "in_progress", "date": "2026-08-13", "description": "Live repo data fetch" },
+        { "phase": "Command Palette", "status": "pending", "date": "2026-08-15", "description": "Cmd+K navigation" },
+        { "phase": "Auto-Deploy", "status": "in_progress", "date": "2026-08-12", "description": "GitHub Actions workflow" }
+      ],
+      "logicalFlaws": [
+        { "check": "Has README", "status": "pass" },
+        { "check": "Has CI/CD", "status": "in_progress" },
+        { "check": "Has Tests", "status": "fail" },
+        { "check": "Has Documentation", "status": "pass" },
+        { "check": "Has Contributing Guide", "status": "not_applicable" },
+        { "check": "Has License", "status": "pass" },
+        { "check": "Has Issue Templates", "status": "fail" },
+        { "check": "Dependency Up-to-Date", "status": "pass" }
+      ],
+      "nextSteps": ["Add command palette", "Write tests", "Add more visualization options"],
+      "createdAt": "2026-08-12",
+      "updatedAt": "2026-08-12",
+      "category": "Developer Tool",
+      "priority": "high"
+    },
+    {
+      "id": "dev-dashboard",
+      "name": "Dev Dashboard",
+      "description": "Personal developer dashboard with system monitoring, git stats, and productivity metrics.",
+      "longDescription": "A personalized developer dashboard that aggregates coding metrics from GitHub, WakaTime, and local system stats. Features commit streak tracking, language breakdown, productivity heatmaps, and system resource monitoring.",
+      "status": "planning",
+      "progress": 10,
+      "techStack": ["React", "TypeScript", "Vite", "Tailwind", "Recharts"],
+      "githubRepo": "occult-kranti/dev-dashboard",
+      "roadmap": [
+        { "phase": "Design", "status": "in_progress", "date": "2026-09-01", "description": "UI/UX design and wireframes" },
+        { "phase": "GitHub Stats", "status": "pending", "date": "2026-09-15", "description": "Fetch and display GitHub metrics" },
+        { "phase": "WakaTime Integration", "status": "pending", "date": "2026-10-01", "description": "Coding time analytics" },
+        { "phase": "System Monitor", "status": "pending", "date": "2026-10-15", "description": "Local system resource tracking" }
+      ],
+      "logicalFlaws": [
+        { "check": "Has README", "status": "fail" },
+        { "check": "Has CI/CD", "status": "fail" },
+        { "check": "Has Tests", "status": "fail" },
+        { "check": "Has Documentation", "status": "fail" },
+        { "check": "Has Contributing Guide", "status": "not_applicable" },
+        { "check": "Has License", "status": "fail" },
+        { "check": "Has Issue Templates", "status": "fail" },
+        { "check": "Dependency Up-to-Date", "status": "pass" }
+      ],
+      "nextSteps": ["Create README and project structure", "Design UI components", "Set up GitHub API integration"],
+      "createdAt": "2026-08-01",
+      "updatedAt": "2026-08-01",
+      "category": "Developer Tool",
+      "priority": "low"
+    },
+    {
+      "id": "openclaw-plugins",
+      "name": "OpenClaw Plugins",
+      "description": "Collection of custom plugins and skills for OpenClaw automation framework.",
+      "longDescription": "A growing collection of custom plugins, skills, and automation scripts for the OpenClaw framework. Includes custom tool integrations, workflow automations, and agent skill definitions that extend OpenClaw's capabilities for personal and professional use.",
+      "status": "active",
+      "progress": 55,
+      "techStack": ["TypeScript", "Node.js", "Bash"],
+      "githubRepo": "occult-kranti/openclaw-plugins",
+      "roadmap": [
+        { "phase": "Core Skills", "status": "complete", "date": "2026-07-01", "description": "Basic skill framework and examples" },
+        { "phase": "Web Scraping", "status": "in_progress", "date": "2026-08-15", "description": "Custom scraping tools" },
+        { "phase": "API Integrations", "status": "pending", "date": "2026-09-01", "description": "Third-party API wrappers" },
+        { "phase": "Automation Suite", "status": "pending", "date": "2026-10-01", "description": "End-to-end automation workflows" }
+      ],
+      "logicalFlaws": [
+        { "check": "Has README", "status": "pass" },
+        { "check": "Has CI/CD", "status": "fail" },
+        { "check": "Has Tests", "status": "warning" },
+        { "check": "Has Documentation", "status": "pass" },
+        { "check": "Has Contributing Guide", "status": "not_applicable" },
+        { "check": "Has License", "status": "pass" },
+        { "check": "Has Issue Templates", "status": "fail" },
+        { "check": "Dependency Up-to-Date", "status": "warning" }
+      ],
+      "nextSteps": ["Add more API integrations", "Write comprehensive documentation", "Add test suite"],
+      "createdAt": "2026-06-15",
+      "updatedAt": "2026-08-08",
+      "category": "Developer Tool",
+      "priority": "medium"
+    },
+    {
+      "id": "india-election-tracker",
+      "name": "India Election Tracker",
+      "description": "Real-time election results, candidate info, and constituency-level data visualization for Indian elections.",
+      "longDescription": "A comprehensive election tracking platform for Indian elections. Features real-time result updates, candidate profiles, constituency-level maps and demographics, historical trend analysis, and predictive modeling based on polling data.",
+      "status": "paused",
+      "progress": 30,
+      "techStack": ["React", "TypeScript", "Vite", "Tailwind", "Mapbox", "Python"],
+      "githubRepo": "occult-kranti/india-election-tracker",
+      "roadmap": [
+        { "phase": "Data Collection", "status": "complete", "date": "2026-05-01", "description": "Scrape election commission data" },
+        { "phase": "Map Visualization", "status": "in_progress", "date": "2026-06-01", "description": "Constituency maps with results" },
+        { "phase": "Real-time Updates", "status": "pending", "date": "2026-08-01", "description": "Live result streaming" },
+        { "phase": "Analytics", "status": "pending", "date": "2026-09-01", "description": "Trend analysis and predictions" }
+      ],
+      "logicalFlaws": [
+        { "check": "Has README", "status": "pass" },
+        { "check": "Has CI/CD", "status": "fail" },
+        { "check": "Has Tests", "status": "fail" },
+        { "check": "Has Documentation", "status": "warning" },
+        { "check": "Has Contributing Guide", "status": "not_applicable" },
+        { "check": "Has License", "status": "pass" },
+        { "check": "Has Issue Templates", "status": "fail" },
+        { "check": "Dependency Up-to-Date", "status": "warning" }
+      ],
+      "nextSteps": ["Resume development post-election season", "Complete map visualization", "Set up real-time data pipeline"],
+      "createdAt": "2026-04-01",
+      "updatedAt": "2026-07-15",
+      "category": "Data Platform",
+      "priority": "medium"
+    }
+  ]
+}
