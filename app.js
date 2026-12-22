@@ -244,7 +244,7 @@ function drawHeat() {
   $("hm-more").hidden = ps.length <= few; $("hm-more").textContent = everyRow ? "Show less" : "Show " + (ps.length - few) + " more";
 }
 // ---- the picture on Today: dial, timeline, blocks or heat map ----
-const TV = [["dial", "Dial", '<path d="M8 2.2a5.8 5.8 0 1 1-5.8 5.8M8 5.2A2.8 2.8 0 1 1 5.2 8"/>'], ["timeline", "Timeline", '<path d="M2 4h5M4.5 8h6M2 12h3.5M11.5 2v12"/>'], ["blocks", "Blocks", '<path d="M2.5 2.5h6v6h-6zM10.5 2.5h3v6h-3zM2.5 10.5h3v3h-3zM7.5 10.5h6v3h-6z"/>'], ["heat", "Heat map", '<path d="M3 3h2v2H3zM7 3h2v2H7zM11 3h2v2h-2zM3 7h2v2H3zM7 7h2v2H7zM11 7h2v2h-2zM3 11h2v2H3zM7 11h2v2H7zM11 11h2v2h-2z"/>']];
+const TV = [["dial", "Dial", '<path d="M8 2.2a5.8 5.8 0 1 1-5.8 5.8M8 5.2A2.8 2.8 0 1 1 5.2 8"/>'], ["timeline", "Timeline", '<path d="M2 4h5M4.5 8h6M2 12h3.5M11.5 2v12"/>'], ["blocks", "Blocks", '<path d="M2.5 2.5h6v6h-6zM10.5 2.5h3v6h-3zM2.5 10.5h3v3h-3zM7.5 10.5h6v3h-6z"/>'], ["levels", "Levels", '<path d="M3 13.5V9M6.4 13.5V3M9.7 13.5V6.5M13 13.5v-3"/>'], ["stream", "Stream", '<path d="M2 6c3-3.5 4.5 1.5 7 0s3-3 5-2.5v7c-2.5-.5-3 2.5-5.5 2.5S5 10 2 11.5z"/>'], ["heat", "Heat map", '<path d="M3 3h2v2H3zM7 3h2v2H7zM11 3h2v2h-2zM3 7h2v2H3zM7 7h2v2H7zM11 7h2v2h-2zM3 11h2v2H3zM7 11h2v2H7zM11 11h2v2h-2z"/>']];
 let tvWas = ""; try { tvWas = localStorage.getItem("today-view") || ""; } catch {}
 const tv = () => { const v = mark("view").today || tvWas; return TV.some((x) => x[0] === v) ? v : "dial"; };
 const setTv = (v) => { tvWas = v; try { localStorage.setItem("today-view", v); } catch {} ringOn = ""; return save("view", () => ({ today: v })); };
@@ -265,7 +265,7 @@ function dial(W) {
     return sv("g", { class: "ring " + p.world + (ringOn && !on ? " dim" : ""), id: "r-" + p.id, tabindex: 0, role: "button", "aria-pressed": String(on), "aria-label": p.name + ", " + plural(lately(p), "day") + " in 12 weeks", onclick: tap, onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } } },
       sv("path", { class: "hit", d: arc(b - pit + 1, b + 1, 0, S, true) }), sv("rect", { class: "hit", x: 0, y: cy - b - 1, width: cx, height: pit }),
       wk.map((v, k) => sv("path", { class: "c" + Math.min(4, Math.ceil(v / 1.5)), d: arc(a, b, k * S / 26 + 34 / b, (k + 1) * S / 26 - 34 / b) })),
-      sv("text", { x: cx - 9, y: cy - (a + b) / 2 + 4.8, "text-anchor": "end" }, brief_(p, Math.floor((cx - 6) / 6.7))));
+      sv("text", { x: cx - 9, y: cy - (a + b) / 2 + 4.8, "text-anchor": "end" }, brief_(p, Math.floor((cx - 6) / (monoType() ? 8 : 6.7)))));
   });
   const marks_ = [];
   for (let k = 0; k < D; k++) { const m = at(k).getDate() === 1, a = k / D * S; if (m) marks_.push(sv("path", { class: "mt", d: `M${at_(R + 4, a)}L${at_(R + 10, a)}` }), sv("text", { class: "ml", x: at_(R + 21, a).split(" ")[0], y: +at_(R + 18, a).split(" ")[1] + 4, "text-anchor": "middle" }, fmt(at(k), { month: "short" }))); else if (k % 7 === 0) marks_.push(sv("path", { class: "mw", d: `M${at_(R + 4, a)}L${at_(R + 7, a)}` })); }
@@ -293,7 +293,7 @@ function timeline_(W) {
     ds.forEach((d) => { const t = g[g.length - 1]; if (t && d - t[1] <= 3) t[1] = d; else g.push([d, d]); });
     const due = dates([p]).map((e) => [until(e.on) + now, e]).filter((e) => e[0] > now && e[0] < B), end = due[due.length - 1];
     return sv("a", { href: "#" + p.id, class: "tr " + p.world, "aria-label": p.name + ", last worked " + ago(p.last).toLowerCase() + (due[0] ? ", " + due[0][1].t + " " + short(due[0][1].on) : "") }, sv("rect", { class: "hit", x: 0, y, width: W, height: row }),
-      big && sv("path", { class: "ln", d: `M0 ${y + row - .5}H${W}` }), sv("text", { class: "nm", x: 0, y: big ? y + 28 : y + 14 }, brief_(p, big ? 30 : Math.floor(X(now) / 7.3))),
+      big && sv("path", { class: "ln", d: `M0 ${y + row - .5}H${W}` }), sv("text", { class: "nm", x: 0, y: big ? y + 28 : y + 14 }, brief_(p, big ? 30 : Math.floor(X(now) / (monoType() ? 8.4 : 7.3)))),
       g.map(([a, b]) => sv("rect", { class: "clip", x: X(a), y: cy, width: (b - a + 1) * u, height: ch, rx: 3 })), ds.map((d) => sv("rect", { class: "b", x: X(d) + .5, y: cy, width: u - 1, height: ch, rx: 1.5 })),
       end && sv("path", { class: "dash", d: `M${X(now + 1) + 4} ${c}H${X(end[0]) + u / 2 - 8}` }), due.map(([d]) => sv("path", { class: "dia", d: `M${X(d) + u / 2 - 6} ${c}l6 -6l6 6l-6 6z` })),
       end && sv("text", { class: "dl", x: X(end[0]) < W - 68 ? X(end[0]) + u / 2 + 12 : Math.min(W, X(end[0]) + u / 2 + 18), y: X(end[0]) < W - 68 ? c + 4.5 : cy - 6, "text-anchor": X(end[0]) < W - 68 ? "start" : "end" }, short(end[1].on)));
@@ -315,18 +315,94 @@ function squares(v, W, H, G = 4) { // squarified: each row stops when its blocks
 }
 function blocks_(W) {
   const H = W > 460 ? 500 : Math.round(W * 1.3), ps = inView().filter(lately).sort((a, b) => lately(b) - lately(a) || b.last.localeCompare(a.last)).slice(0, W > 700 ? 12 : 8), now = nowDay();
-  return el("div", { class: "bk", style: `height:${H}px` }, squares(ps.map((p) => [lately(p), p]), W, H).map(([p, x, y, w, h]) => { const n = weeksOf(p, now), t = brief_(p), z = Math.min(26, Math.max(14, w / 7.6), (w - 20) / (Math.max(...t.split(/[ -]/).map((q) => q.length)) * .56));
+  return el("div", { class: "bk", style: `height:${H}px` }, squares(ps.map((p) => [lately(p), p]), W, H).map(([p, x, y, w, h]) => { const n = weeksOf(p, now), t = brief_(p), z = Math.min(26, Math.max(14, w / 7.6), (w - 27) / (Math.max(...t.split(/[ -]/).map((q) => q.length)) * (monoType() ? .62 : .58)));
     return el("a", { href: "#" + p.id, class: "bl " + p.world, style: `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`, "aria-label": p.name + ", " + plural(lately(p), "day") + " in 12 weeks" }, el("b", { style: `font-size:${z.toFixed(1)}px` }, t), h > 84 && w > 84 && el("span", { "aria-hidden": "true" }, n.map((v) => el("i", { style: "height:" + Math.max(6, v / 7 * 100) + "%", class: v ? "" : "no" })))); }));
 }
 const weeksOf = (p, now) => Array.from({ length: 12 }, (_, k) => p.days.filter((d) => d > now - 84 + 7 * k && d <= now - 77 + 7 * k).length);
+// ---- levels: a bar per project, a step per day (or page) ----
+function levels(W, cols, on, tap, unit) {
+  const H = W > 700 ? 300 : 250, n = cols.length, gap = W > 700 ? 14 : 8, w = Math.min(64, (W - gap * (n - 1)) / Math.max(n, 5)), max = Math.max(...cols.map((c) => c.steps.length), 6), st_ = Math.min(16, H / max), left = (W - (w * n + gap * (n - 1))) / 2, base = H + 24;
+  return sv("svg", { viewBox: `0 0 ${W} ${base + w * .8 + 22}`, width: W, height: base + w * .8 + 22, class: "lv" }, cols.map((c, i) => {
+    const x = left + i * (w + gap), sel = on === c.p.id;
+    return sv("g", { class: "ring " + c.p.world + (on && !sel ? " dim" : ""), id: "l-" + c.p.id, "data-p": c.p.id, tabindex: 0, role: "button", "aria-pressed": String(sel), "aria-label": c.p.name + ", " + plural(c.steps.length, unit), onclick: () => tap(c.p.id), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(c.p.id); $("l-" + c.p.id)?.focus({ preventScroll: true }); } } },
+      sv("rect", { class: "hit", x: x - gap / 2, y: 0, width: w + gap, height: base + w * .8 + 20 }),
+      Array.from({ length: Math.floor(H / st_) }, (_, k) => k >= c.steps.length && k % 1 === 0 ? sv("rect", { class: "off", x, y: base - (k + 1) * st_, width: w, height: Math.max(1.5, st_ - 2.5), rx: 1.5 }) : null),
+      c.steps.map((ok, k) => sv("rect", { class: ok ? "b" : "b shut", x, y: base - (k + 1) * st_, width: w, height: Math.max(1.5, st_ - 2.5), rx: 1.5 })),
+      sv("text", { class: "ln_", x: x + w / 2, y: base - c.steps.length * st_ - 7, "text-anchor": "middle" }, String(c.steps.length)),
+      (() => { const g = sv("svg", { x: x + w / 2 - Math.min(w, 30) / 2, y: base + 10, width: Math.min(w, 30), height: Math.min(w, 30), viewBox: "0 0 24 24", class: "lg" }); if (LOGOS[c.p.id]) g.innerHTML = LOGOS[c.p.id]; else g.append(sv("text", { x: 12, y: 18, "text-anchor": "middle", class: "li_" }, c.p.name.slice(0, 1))); return g; })());
+  }));
+}
+// ---- stream: every topic as one flowing band ----
+function stream(W, get, on, tap, sel, pick) { // get(world id) gives 26 weekly amounts
+  const H = W > 700 ? 300 : 250, ws = live().map((w) => w.id).concat(data.worlds.map((w) => w.id).filter((id) => !live().some((w) => w.id === id))).map((id) => [id, get(id)]).filter((x) => x[1].some(Boolean)), N = 26, X = (k) => k * W / (N - 1), top = 24;
+  const soft = ws.map(([id, v]) => [id, v.map((_, k) => ((v[k - 1] ?? v[k]) + 2 * v[k] + (v[k + 1] ?? v[k])) / 4 + .04)]), sum = Array.from({ length: N }, (_, k) => soft.reduce((a, x) => a + x[1][k], 0)), sc = (H - 10) / Math.max(...sum, 1), mid = top + H / 2;
+  let lo = sum.map((v) => mid - v * sc / 2); const line = (p) => p.map(([x, y], i) => i ? `C${(p[i - 1][0] + x) / 2} ${p[i - 1][1].toFixed(1)} ${(p[i - 1][0] + x) / 2} ${y.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}` : "").join(""), k_ = [];
+  for (let k = 0; k < N * 7; k++) if (at(k).getDate() === 1 && k / 7 < N - 1.5) k_.push(sv("text", { class: "ml", x: X(k / 7), y: 12 }, fmt(at(k), { month: "short" })));
+  const bands = soft.map(([id, v]) => { const hi = lo.map((y, k) => y + v[k] * sc), a = lo.map((y, k) => [X(k), y]), b = hi.map((y, k) => [X(k), y]).reverse(); lo = hi; const name = data.worlds.find((w) => w.id === id).name;
+    return sv("path", { class: "sm " + id + (on && on !== id ? " dim" : ""), d: `M${a[0][0]} ${a[0][1].toFixed(1)}${line(a)}L${b[0][0]} ${b[0][1].toFixed(1)}${line(b)}z`, tabindex: tap ? 0 : null, role: tap ? "button" : null, "aria-label": name + ", " + get(id).reduce((x, y) => x + y, 0), onkeydown: tap && ((e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(id); } }) }); });
+  return sv("svg", { viewBox: `0 0 ${W} ${top + H + 8}`, width: W, height: top + H + 8, class: "stm", onclick: (e) => { const b = e.currentTarget.getBoundingClientRect(); pick(Math.max(0, Math.min(N - 1, Math.round((e.clientX - b.left) / b.width * (N - 1))))); } }, k_, bands, sel >= 0 && sv("path", { class: "hand", d: `M${X(sel)} ${top - 4}V${top + H + 4}` }));
+}
+let wkOn = -1, pwkOn = -1;
+const wkName = (k) => "Week of " + fmt(at(k * 7), { month: "short", day: "numeric" });
+
+// ---- design: colors, corners and type ----
+const TOPICS = ["games", "research", "daftar", "astrology", "space", "india", "other", "fresh"];
+const PAL = { // name, page, accent, then one color per topic in the order above; a second list is for light mode
+  "": ["Signal", "#0b0b0d", "#9a89f5", ["#ff7a5c", "#2fd6a0", "#4da3ff", "#ffc94d", "#a9b8e8", "#ff9f45", "#e58ad0", "#b9b9c4"]],
+  neon: ["Neon", "#08070c", "#c08bff", ["#ff4d9d", "#1ff2c0", "#5d8bff", "#ffe34a", "#bb8cff", "#ff9447", "#55dcff", "#b6b3c6"]],
+  ember: ["Ember", "#0e0908", "#ff8a5c", ["#ff5638", "#ffab2e", "#e2527f", "#ffe59a", "#c78f78", "#ff8430", "#c77dff", "#bcaea9"]],
+  lagoon: ["Lagoon", "#060c0d", "#48dccf", ["#ff8d69", "#25d3c2", "#49a6ff", "#c9f26a", "#929dff", "#ffc56a", "#d89bff", "#a9bcbd"]],
+  moss: ["Moss", "#0a0c09", "#a6cc74", ["#e5735c", "#8cc265", "#6da6cf", "#e4bb4a", "#a99dcc", "#d28b4c", "#cd8aa9", "#aeb3a6"]],
+  sorbet: ["Sorbet", "#0f0c12", "#cbb8ff", ["#ffa694", "#a3e8bf", "#a4c6ff", "#ffe49e", "#cbb8ff", "#ffc797", "#f8b0db", "#c9c3cf"]],
+  clear: ["Color safe", "#0b0b0d", "#cc79a7", ["#e8692b", "#12b08a", "#56b4e9", "#f0e442", "#cc79a7", "#e69f00", "#7f9cff", "#b9b9c4"]],
+  mono: ["Mono", "#0a0a0b", "#8f7bff", ["#f4f4f7", "#a6a6b1", "#6f6f7b", "#8f7bff", "#d0d0d8", "#8a8a95", "#55555f", "#b9b9c4"], ["#17171b", "#6d6d78", "#a3a3ad", "#6a4fd0", "#44444d", "#8a8a95", "#bcbcc5", "#74747f"]] };
+const CORNERS = [["", "Soft"], ["sharp", "Sharp"], ["round", "Round"]], TYPES = [["", "Match view"], ["geist", "Geist"], ["instrument", "Instrument"], ["archivo", "Archivo"], ["mono", "Mono"]];
+let dsWas = {}; try { dsWas = JSON.parse(localStorage.getItem("today-design") || "{}") || {}; } catch {}
+const ds = (k) => { const v = mark("view")[k] ?? dsWas[k] ?? ""; return (k === "colors" ? !!PAL[v] : (k === "corners" ? CORNERS : TYPES).some((x) => x[0] === v)) ? v : ""; };
+const monoType = () => ds("type") === "mono";
+const setDs = (k, v) => { dsWas = { ...dsWas, [k]: v }; try { localStorage.setItem("today-design", JSON.stringify(dsWas)); } catch {} return save("view", () => ({ [k]: v })); };
+const hx = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mx = (a, b, t) => "#" + hx(a).map((v, i) => Math.round(v * t + hx(b)[i] * (1 - t)).toString(16).padStart(2, "0")).join("");
+const lum = (c) => { const [r, g, b] = hx(c).map((v) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const deep = (c, t = 3.3) => { // the same hue, stronger and dark enough on a light page; yellows lean to gold so they don't turn olive
+  const [r, g, b] = hx(c).map((v) => v / 255), a = Math.max(r, g, b), z = Math.min(r, g, b), d = a - z; let l = (a + z) / 2, h = !d ? 0 : a === r ? ((g - b) / d + 6) % 6 : a === g ? (b - r) / d + 2 : (r - g) / d + 4, sat = !d ? 0 : d / (1 - Math.abs(2 * l - 1)); h *= 60; if (h > 40 && h < 78) h = 41; if (sat > .12) sat = Math.min(.9, Math.max(sat, .58));
+  const out_ = () => { const q = sat * Math.min(l, 1 - l), f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - q * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); }; return "#" + f(0) + f(8) + f(4); };
+  let x = out_(); while (1.05 / (lum(x) + .05) < t && l > .1) { l -= .015; x = out_(); } return x; };
+const SHP = (() => { const T = Math.PI * 2, reg = (n, r, o = 0) => Array.from({ length: n }, (_, k) => [r * Math.sin(T * k / n + o), -r * Math.cos(T * k / n + o)]), sq_ = [[-7.4, -7.4], [7.4, -7.4], [7.4, 7.4], [-7.4, 7.4]];
+  return { games: sq_, none: sq_, research: reg(30, 8), daftar: [[0, -9.2], [9.2, 0], [0, 9.2], [-9.2, 0]], astrology: Array.from({ length: 8 }, (_, k) => { const q = k % 2 ? 4.3 : 9.8, a = Math.PI * k / 4; return [q * Math.sin(a), -q * Math.cos(a)]; }), space: reg(6, 8.6, T / 12), other: [[0, -8.4], [8.8, 7], [-8.8, 7]], india: Array.from({ length: 15 }, (_, i) => { const k = 14 - i; return [8.8 * Math.cos(Math.PI * k / 14), 5 - 10.4 * Math.sin(Math.PI * k / 14)]; }), fresh: [[-3, -8], [3, -8], [3, -3], [8, -3], [8, 3], [3, 3], [3, 8], [-3, 8], [-3, 3], [-8, 3], [-8, -3], [-3, -3]] }; })();
+function gem(t, k, pg, lv, dark) { const face = mx(k, pg, (dark ? [.24, .48, .74, 1] : [.2, .44, .72, 1])[lv - 1]), rim = mx(dark ? mx(k, "#ffffff", [1, .92, .8, .62][lv - 1]) : mx(k, "#000000", [.95, .88, .8, .7][lv - 1]), pg, [.62, .8, .95, 1][lv - 1]), ys = SHP[t].map((p) => p[1]), o = 12 - (Math.min(...ys) + Math.max(...ys)) / 2;
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linejoin="round"><path fill="${face}" stroke="${rim}" stroke-width="1.5" d="M${SHP[t].map(([x, y]) => (x + 12).toFixed(1) + " " + (y + o).toFixed(1)).join(" ")}z"/></svg>`)}")`; }
+let sheet_ = null, setNow = "";
+function dress() { // puts the chosen colors, corners and type on the page
+  const D = document.documentElement.dataset, k = ds("colors"); D.corners = ds("corners") || "soft"; D.type = ds("type") || "view"; D.colors = k || "signal";
+  if (k === setNow) return; setNow = k;
+  let css = "";
+  if (k) {
+    const [, pg, ac, col, lite] = PAL[k], L = "#fafafb", li = "#17171b", di = mx("#ffffff", pg, .92), R = ":root[data-skin=report][data-colors]", v = (n, l, d) => `--${n}:light-dark(${l},${d});`, day_ = (i) => lite ? lite[i] : deep(col[i]), a = deep(ac, 4.5);
+    css = `${R},${R} .band,${R} nav.band{${v("page", L, pg) + v("bg", L, pg) + v("card", "#ffffff", mx(di, pg, .05)) + v("hover", "#f0f0f3", mx(di, pg, .07)) + v("ink", li, di) + v("soft", "#62626c", mx(di, pg, .6)) + v("line", "#e6e6ea", mx(di, pg, .1)) + v("edge", "#c9c9d0", mx(di, pg, .22)) + v("cell", "#eeeef1", mx(di, pg, .07)) + v("dot", "#cfcfd6", mx(di, pg, .15)) + v("due", a, ac) + v("focus", a, ac) + v("seal", a, ac)}}`;
+    [...TOPICS, "none"].forEach((t, i) => { i = Math.min(i, 7); css += `${R} .${t}{${v("k", day_(i), col[i])}}${R} .bl.${t}{--kb:light-dark(${lite ? mx(lite[i], "#ffffff", .45) : col[i]},${lum(col[i]) < .13 ? mx(col[i], "#ffffff", .7) : col[i]})}`;
+      const z = (d) => [1, 2, 3, 4].map((l) => `--z${l}:${gem(t, d ? col[i] : day_(i), d ? pg : L, l, d)};`).join(""); css += `${R} .${t}{${z(true)}}${R}[data-mode=light] .${t},${R}[data-mode=''][data-theme=light] .${t}{${z(false)}}@media(prefers-color-scheme:light){${R}[data-mode='']:not([data-theme=dark]) .${t}{${z(false)}}}`; });
+  }
+  try { if (!sheet_) { sheet_ = new CSSStyleSheet(); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet_]; } sheet_.replaceSync(css); } catch { let n = $("pal-css"); if (!n) { n = el("style", { id: "pal-css" }); document.head.append(n); } n.textContent = css; }
+}
+function swatch(k) { // a small dial in the set's own colors
+  const [, pg, , col, lite] = PAL[k], dark = isDark(), c = [1, 0, 3, 2].map((i) => dark ? col[i] : lite ? lite[i] : deep(col[i])), w = [.46, .27, .15, .12]; let a = 0; const p = (r, t) => (20 + r * Math.sin(t * 2 * Math.PI)).toFixed(1) + " " + (20 - r * Math.cos(t * 2 * Math.PI)).toFixed(1);
+  return sv("svg", { viewBox: "0 0 40 40", "aria-hidden": "true" }, sv("rect", { width: 40, height: 40, rx: 8, fill: dark ? pg : "#fafafb" }), w.map((v, i) => { const q = a + .012, z = a + v - .012; a += v; return sv("path", { fill: c[i], d: `M${p(15, q)}A15 15 0 ${v > .5 ? 1 : 0} 1 ${p(15, z)}L${p(8.5, z)}A8.5 8.5 0 ${v > .5 ? 1 : 0} 0 ${p(8.5, q)}z` }); }));
+}
+function designSheet() {
+  const fill = () => { const pick = (list, on, f, cls, art_) => el("div", { class: cls, role: "group" }, list.map(([k, t, d]) => el("button", { type: "button", "aria-pressed": String(k === on), "data-v": k, onclick: () => { const y = $("sheet").scrollTop; f(k); fill(); $("sheet").scrollTop = y; } }, art_ && art_(k, d), t)));
+    $("ds").replaceChildren(el("h3", { style: "margin-top:0" }, "View"), pick(TV, tv(), setTv, "tvs", (k, d) => icon(d)), el("h3", {}, "Colors"), pick(Object.entries(PAL).map(([k, v]) => [k, v[0]]), ds("colors"), (k) => { setDs("colors", k); dress(); }, "tvs pals", swatch),
+      el("h3", {}, "Light or dark"), pick([["", "Dark"], ["light", "Light"], ["auto", "Match phone"]], mode === "dark" ? "" : mode, setMode, "seg"), el("h3", {}, "Corners"), pick(CORNERS, ds("corners"), (k) => setDs("corners", k), "seg"), el("h3", {}, "Type"), pick(TYPES, ds("type"), (k) => setDs("type", k), "tys"),
+      el("button", { type: "button", class: "less", onclick: () => { dsWas = {}; try { localStorage.removeItem("today-design"); } catch {} tvWas = "dial"; setMode(""); save("view", () => ({ today: "dial", colors: "", corners: "", type: "" })); dress(); fill(); } }, "Back to the standard look")); };
+  openSheet("design", head("", "Today and Pages", "Design"), el("div", { class: "bd" }, el("div", { id: "ds" }))); fill();
+}
 function drawTv() {
   const v = tv();
-  $("tv-pick").replaceChildren(...TV.map(([k, t]) => el("button", { type: "button", "aria-pressed": String(k === v), onclick: () => setTv(k) }, t)));
+  $("tv-pick").replaceChildren(el("button", { type: "button", class: "btn", onclick: designSheet }, "Change the design"));
   if (v === "heat" || view !== "today") return;
-  const W = Math.floor($("tv-art").clientWidth) || 350; $("tv-art").replaceChildren(v === "dial" ? dial(W) : v === "timeline" ? timeline_(W) : blocks_(W));
-  const p = by[ringOn], l = v === "timeline" && tvDay >= 0 ? inView().filter((q) => q.days.includes(tvDay)) : [];
-  $("tv-one").replaceChildren(...(v === "dial" ? [p && !hidden(p) ? el("a", { class: "pickd " + p.world, href: "#" + p.id }, logo(p), el("span", {}, el("b", {}, p.name), el("small", {}, "Last worked " + ago(p.last).toLowerCase())), icon('<path d="m6 3 5 5-5 5"/>')) : el("p", {}, "Tap a ring to see its project")]
-    : l.length ? [el("div", { class: "dayl" }, el("b", {}, fmt(at(tvDay), { weekday: "short", month: "short", day: "numeric" })), ...l.map((q) => el("a", { class: q.world, href: "#" + q.id }, sq(), brief_(q, 30))))] : []));
+  const W = Math.floor($("tv-art").clientWidth) || 350; $("tv-art").replaceChildren(v === "dial" ? dial(W) : v === "timeline" ? timeline_(W) : v === "levels" ? levels(W, leaders(W > 700 ? 14 : 8).sort((a, b) => lately(b) - lately(a)).map((p) => ({ p, steps: Array(lately(p)).fill(1) })), ringOn, (id) => { ringOn = ringOn === id ? "" : id; draw(); }, "day") : v === "stream" ? stream(W, (id) => only && only !== id ? Array(26).fill(0) : shown().filter((p) => p.world === id).reduce((a, p) => a.map((x, i) => x + weeks(p)[i]), Array(26).fill(0)), only, null, wkOn, (k) => { wkOn = wkOn === k ? -1 : k; draw(); }) : blocks_(W));
+  const p = by[ringOn], wk = v === "stream" && wkOn >= 0, l = v === "timeline" && tvDay >= 0 ? inView().filter((q) => q.days.includes(tvDay)) : wk ? inView().filter((q) => weeks(q)[wkOn]).sort((a, b) => weeks(b)[wkOn] - weeks(a)[wkOn]) : [];
+  $("tv-one").replaceChildren(...(["dial", "levels"].includes(v) ? [p && !hidden(p) ? el("a", { class: "pickd " + p.world, href: "#" + p.id }, logo(p), el("span", {}, el("b", {}, p.name), el("small", {}, "Last worked " + ago(p.last).toLowerCase())), icon('<path d="m6 3 5 5-5 5"/>')) : el("p", {}, v === "dial" ? "Tap a ring to see its project" : "Each block is a day worked. Tap a bar")]
+    : l.length ? [el("div", { class: "dayl" }, el("b", {}, wk ? wkName(wkOn) : fmt(at(tvDay), { weekday: "short", month: "short", day: "numeric" })), ...l.map((q) => el("a", { class: q.world, href: "#" + q.id }, sq(), brief_(q, 30))))] : v === "stream" ? [el("p", {}, wk ? wkName(wkOn) + ": nothing seen" : "Tap a week to see its projects")] : []));
   const n = live().map((w) => [w, shown().filter((q) => q.world === w.id).reduce((a, q) => a + lately(q), 0)]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]), sum = n.reduce((a, x) => a + x[1], 0) || 1;
   $("tv-mix").replaceChildren(el("div", { class: "sb", "aria-hidden": "true" }, n.map(([w, k]) => el("i", { class: w.id + (only && only !== w.id ? " dim" : ""), style: "flex:" + k }))),
     ...n.map(([w, k]) => el("button", { type: "button", class: w.id + (only && only !== w.id ? " dim" : ""), id: "tm-" + w.id, "aria-pressed": String(only === w.id), onclick: () => { only = only === w.id ? "" : w.id; ringOn = ""; tvDay = -1; draw(); } }, el("b", {}, Math.round(100 * k / sum) + "%"), el("span", {}, w.name))));
@@ -418,7 +494,7 @@ const pvMore = (n) => n > 0 || pvAll ? el("button", { type: "button", class: "le
 function pageBlocks(W, gs) {
   const H = W > 460 ? 440 : Math.round(W * 1.15), top = gs.slice(0, W > 700 ? 16 : 9), rest = gs.slice(top.length), n = rest.reduce((a, g) => a + g.xs.length, 0), v = top.map((g) => [g.xs.length, g]); if (n) v.push([Math.min(n, 9), null]);
   v.sort((a, b) => b[0] - a[0]);
-  return el("div", { class: "bk", style: `height:${H}px` }, squares(v, W, H).map(([g, x, y, w, h]) => { const t = g ? brief_(g.p) : rest.length + " more projects", z = Math.min(24, Math.max(13.5, w / 7.6), (w - 20) / (Math.max(...t.split(/[ -]/).map((q) => q.length)) * .62)), on = g && pgProj === g.p.id, tall = h > 24 + 34 + z * 1.04 * Math.ceil(t.length * z * .6 / (w - 18));
+  return el("div", { class: "bk", style: `height:${H}px` }, squares(v, W, H).map(([g, x, y, w, h]) => { const t = g ? brief_(g.p) : rest.length + " more projects", z = Math.min(24, Math.max(13.5, w / 7.6), (w - 27) / (Math.max(...t.split(/[ -]/).map((q) => q.length)) * .62)), on = g && pgProj === g.p.id, tall = h > 24 + 34 + z * 1.04 * Math.ceil(t.length * z * .6 / (w - 18));
     return el("button", { type: "button", class: "bl " + (g ? g.p.world : "rest") + (pgProj && !on ? " dim" : ""), style: `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`, "aria-pressed": g && String(on), "aria-label": g ? tell(g) : t + ", " + plural(n, "page"), onclick: () => { if (g) pgPick(g.p.id); else { pgProj = ""; drawPages(); $("pg-list").scrollIntoView({ block: "start" }); } } }, el("b", { style: `font-size:${z.toFixed(1)}px` }, t, g && !tall ? " " + g.xs.length : ""), g && tall && el("em", {}, String(g.xs.length))); }));
 }
 function drawPv(xs) {
@@ -426,10 +502,10 @@ function drawPv(xs) {
   $("pv").hidden = v === "heat" || !xs.length; const one = gs.find((g) => g.p.id === pgProj), shut = one && one.xs.filter((x) => x.who !== "public").length;
   $("pv-one").replaceChildren(...(one ? [el("div", { class: "pvb " + one.p.world }, el("a", { href: "#" + one.p.id }, logo(one.p), el("span", {}, el("b", {}, one.p.name), el("small", {}, plural(one.xs.length, "page") + ", " + (shut ? shut === one.xs.length ? "only you can open " + (shut === 1 ? "it" : "them") : shut + " only for you" : "open to anyone")))), el("div", {}, el("button", { type: "button", class: "btn", onclick: () => copyLinks(one.xs) }, icon(COPY), one.xs.length === 1 ? "Copy link" : "Copy all links"), el("button", { type: "button", class: "btn", onclick: () => pgPick(one.p.id) }, "All projects")))] : []));
   if (v === "heat" || view !== "pages" || !xs.length) return;
-  $("pv-art").replaceChildren(v === "dial" ? pageDial(W, gs) : v === "timeline" ? pageTimeline(W, gs) : pageBlocks(W, gs));
-  $("pv-key").textContent = v === "blocks" ? "Tap a project to see and share its pages" : "Solid: anyone can open it. Faded: only you.";
+  $("pv-art").replaceChildren(v === "dial" ? pageDial(W, gs) : v === "timeline" ? pageTimeline(W, gs) : v === "levels" ? levels(W, gs.slice(0, W > 700 ? 16 : 9).map((g) => ({ p: g.p, steps: g.xs.map((x) => x.who === "public") })), pgProj, pgPick, "page") : v === "stream" ? stream(W, (id) => { const a = Array(26).fill(0), now = nowDay(); xs.forEach((x) => { const k = Math.floor((now + until(made(x))) / 7); if (x.p.world === id && k >= 0 && k < 26 && (!pgProj || pgProj === x.p.id)) a[k]++; }); return a; }, "", null, pwkOn, (k) => { pwkOn = pwkOn === k ? -1 : k; drawPages(); }) : pageBlocks(W, gs));
+  $("pv-key").className = ["blocks", "stream"].includes(v) ? "" : "ownkey"; const inWk = v === "stream" && pwkOn >= 0 ? xs.filter((x) => Math.floor((nowDay() + until(made(x))) / 7) === pwkOn) : []; if (v === "stream") { $("pv-key").replaceChildren(pwkOn < 0 ? "Pages by the week they last changed. Tap a week." : el("span", { class: "dayl" }, el("b", {}, wkName(pwkOn)), ...inWk.map((x) => out({ class: x.p.world }, x.l.u, sq(), x.l.t)), !inWk.length && "No pages")); } else $("pv-key").textContent = v === "blocks" ? "Tap a project to see and share its pages" : "Solid: anyone can open it. Faded: only you.";
   const seen_ = one, max = gs[0].xs.length, few = pvAll ? gs : gs.slice(0, 5);
-  $("pv-rank").replaceChildren(...(v === "dial" && !seen_ ? [...few.map((g) => { const open_ = g.xs.filter((x) => x.who === "public").length; return el("button", { type: "button", class: "rk " + g.p.world + (pgProj && pgProj !== g.p.id ? " dim" : ""), "aria-pressed": String(pgProj === g.p.id), "aria-label": tell(g), onclick: () => pgPick(g.p.id) }, el("span", {}, brief_(g.p, 22)), el("i", { "aria-hidden": "true" }, el("u", { style: `width:${100 * open_ / max}%` }), el("u", { class: "shut", style: `width:${100 * (g.xs.length - open_) / max}%` })), el("b", {}, String(g.xs.length))); }), pvMore(gs.length - few.length)].filter(Boolean) : []));
+  $("pv-rank").replaceChildren(...(["dial", "stream"].includes(v) && !seen_ ? [...few.map((g) => { const open_ = g.xs.filter((x) => x.who === "public").length; return el("button", { type: "button", class: "rk " + g.p.world + (pgProj && pgProj !== g.p.id ? " dim" : ""), "aria-pressed": String(pgProj === g.p.id), "aria-label": tell(g), onclick: () => pgPick(g.p.id) }, el("span", {}, brief_(g.p, 22)), el("i", { "aria-hidden": "true" }, el("u", { style: `width:${100 * open_ / max}%` }), el("u", { class: "shut", style: `width:${100 * (g.xs.length - open_) / max}%` })), el("b", {}, String(g.xs.length))); }), pvMore(gs.length - few.length)].filter(Boolean) : []));
 }
 function drawPages() {
   const every = pages(), q = $("pg-q").value.trim().toLowerCase().split(/\s+/).filter(Boolean), hit = (x) => q.every((w) => (x.l.t + " " + x.p.name + " " + x.p.type + " " + kindOf(x.l)).toLowerCase().includes(w));
@@ -668,16 +744,15 @@ function askWords(w, name, words, step) {
 function infoSheet() {
   const old = data.closeable.filter((c) => c.p.some((i) => !hidden(by[i]))), n = old.reduce((s, c) => s + c.tasks.length, 0);
   openSheet("info", head("", "Checked " + new Date(data.lastChecked).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), "Settings"), el("div", { class: "bd" },
-    el("h3", { style: "margin-top:0" }, "Appearance"), el("div", { class: "seg", role: "group", "aria-label": "Appearance" }, [["", "Dark"], ["light", "Light"], ["auto", "Match phone"]].map(([v, t]) => el("button", { type: "button", "data-pick": v, onclick: () => setMode(v) }, t))),
-    el("h3", {}, "Today and Pages view"), el("div", { class: "tvs", role: "group", "aria-label": "Today and Pages view" }, TV.map(([k, t, d]) => el("button", { type: "button", id: "tv-" + k, "aria-pressed": String(k === tv()), onclick: (e) => { const g = e.currentTarget.parentNode; setTv(k); [...g.children].forEach((b) => b.setAttribute("aria-pressed", String(b.id === "tv-" + k))); } }, icon(d), t))),
+    el("h3", { style: "margin-top:0" }, "Design"), el("div", { class: "box" }, el("button", { type: "button", class: "plus", onclick: designSheet }, TV.find((x) => x[0] === tv())[1] + ", " + PAL[ds("colors")][0] + ". Change the design")),
     el("h3", {}, "Projects"), el("div", { class: "box" }, el("button", { type: "button", class: "plus", onclick: pickSheet }, data.projects.filter(hidden).length + " hidden. Choose projects")),
     el("h3", {}, "Clean up"), el("p", {}, n ? n + " tasks look finished. You can close them in each channel's Tasks list." : "No finished tasks are left to close."),
     old.map((c, i) => el("details", { style: i ? "margin-top:0" : "" }, el("summary", {}, c.channel + " (" + c.tasks.length + ")"), el("ul", { class: "txt" }, c.tasks.map((t) => el("li", {}, t))), safe(c.u) && el("div", { class: "go", style: "margin:12px 0" }, out({ class: "btn" }, c.u, "Open channel")))),
     el("h3", {}, "About this page"),
     el("details", { style: "margin-top:6px" }, el("summary", {}, "How to read it"), el("ul", { class: "txt" },
       ORDER.slice(0, 4).map((m, i) => el("li", {}, MOODS[m] + ": " + ["only you can take the next step.", "work was seen in the " + data.activeDays + " days before the last check.", "nothing seen since its last date.", "delivered, or its date has passed."][i])),
-      el("li", {}, "Dial: each ring is a project and each piece is a week, brighter when you worked more days. The white hand is today."), el("li", {}, "Timeline: work is on the left of the white line, and due dates are on the right. Tap the top bars to see one day."), el("li", {}, "Blocks: the bigger the block, the more days you worked on it in 12 weeks."), el("li", {}, "On Pages, the same views show how many pages each project has. Tap a project to see its pages and copy their links."), el("li", {}, "Heat map: each square is one day, in the color and shape of its busiest topic."), el("li", {}, "A lock marks a private repo, which opens only when you're signed in to GitHub."), el("li", {}, "Activity counts days with a GitHub commit or a project's latest page update. Automatic updates are left out."),
-      el("li", {}, "Your steps, ticks, pins, priorities, target dates, notes, hidden projects and light or dark choice are saved here. They don't change your repos, channels or tasks."), el("li", {}, "Dates, activity and new repos come from GitHub when Claude checks. Summaries and next steps are from " + short(data.textChecked) + "."), el("li", {}, "On a keyboard, press N for a new step and / to search."))),
+      el("li", {}, "Dial: each ring is a project and each piece is a week, brighter when you worked more days. The white hand is today."), el("li", {}, "Timeline: work is on the left of the white line, and due dates are on the right. Tap the top bars to see one day."), el("li", {}, "Blocks: the bigger the block, the more days you worked on it in 12 weeks."), el("li", {}, "Levels: each bar is a project, and each block is a day worked in 12 weeks."), el("li", {}, "Stream: each band is a topic, wider in weeks with more work."), el("li", {}, "On Pages, the same views show how many pages each project has. Tap a project to see its pages and copy their links."), el("li", {}, "Heat map: each square is one day, in the color and shape of its busiest topic."), el("li", {}, "A lock marks a private repo, which opens only when you're signed in to GitHub."), el("li", {}, "Activity counts days with a GitHub commit or a project's latest page update. Automatic updates are left out."),
+      el("li", {}, "Your steps, ticks, pins, priorities, target dates, notes, hidden projects and design are saved here. They don't change your repos, channels or tasks."), el("li", {}, "Dates, activity and new repos come from GitHub when Claude checks. Summaries and next steps are from " + short(data.textChecked) + "."), el("li", {}, "On a keyboard, press N for a new step and / to search."))),
     el("details", {}, el("summary", {}, "What may be missing"), el("p", {}, "Read from " + data.read + "."), el("ul", { class: "txt", style: "margin-top:10px" }, data.gaps.map((g) => el("li", {}, g))))));
   paint();
 }
@@ -685,7 +760,7 @@ function infoSheet() {
 function drawMenu() { // everything that isn't on the first two screens
   const go_ = (t, n, h) => typeof h === "string" ? el("a", { href: "#" + h }, t, el("span", {}, n)) : el("button", { type: "button", onclick: h }, t, el("span", {}, n)), rv = review();
   $("menu").replaceChildren(go_("Coming up", dates().length ? "Next " + short(dates()[0].on) : "", "timeline"), go_("Weekly review", rv.moved.length + " moved", reviewSheet), go_("Breakdown", "", "breakdown"), go_("Shared", shared ? String(shared.items.length) : "", "shared"),
-    go_("Choose projects", data.projects.filter(hidden).length + " hidden", pickSheet), go_("View", TV.find((x) => x[0] === tv())[1], infoSheet), go_("Settings", "", infoSheet));
+    go_("Choose projects", data.projects.filter(hidden).length + " hidden", pickSheet), go_("Design", TV.find((x) => x[0] === tv())[1] + ", " + PAL[ds("colors")][0], designSheet), go_("Settings", "", infoSheet));
 }
 
 // ---- moving around ----
@@ -705,6 +780,7 @@ function show() {
   draw();
 }
 function frame() {
+  dress();
   document.documentElement.dataset.today = tv();
   const w = data.worlds.find((x) => x.id === topic);
   $("h").textContent = w ? w.name : { today: "Today", menu: "More", projects: "Projects", pages: "Pages", shared: "Shared", timeline: "Timeline", breakdown: "Breakdown" }[view];
