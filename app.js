@@ -155,7 +155,7 @@ const per = () => { const v = mark("view").per; if (v && PERS.some((x) => x[0] =
 const perName = () => "last " + PERS.find((x) => x[0] === String(per()))[1];
 const dueOf = (p) => { const late = stepsOf(p).filter((a) => a.by && until(a.by) < 0 && until(a.by) > -30 && !ticked(p.id, a.k)).map((a) => a.by).sort()[0], next = [...stepsOf(p).filter((a) => a.by && until(a.by) >= 0 && !ticked(p.id, a.k)).map((a) => a.by), ...(mark(p.id).target && until(mark(p.id).target) >= 0 ? [mark(p.id).target] : []), ...p.dates.map((d) => d.on).filter((d) => until(d) >= 0)].sort()[0]; return late || next || ""; };
 const pulse = (p) => { const t = nowDay(); return p.days.reduce((a, d) => d > t ? a : a + .5 ** ((t - d) / 18), 0); }; // each day worked counts, and counts half as much every 18 days
-const urge = (p) => { if (["finished", "hold"].includes(mood(p)) && !mark(p.id).pin) return 0; const on = dueOf(p), n = on ? until(on) : 99; return (n < 0 ? 6 : n <= 28 ? 7 - n / 5 : 0) + (mark(p.id).pin ? 4 : 0) + prio(p) * 1.5 + (nowOn().some((x) => x.p === p.id) ? 5 : 0); };
+const urge = (p) => { if (["finished", "hold"].includes(mood(p)) && !mark(p.id).pin) return 0; const on = dueOf(p), n = on ? until(on) : 99; return (n < 0 ? 6 : n <= 28 ? 7 - n / 5 : 0) + (mark(p.id).pin ? 4 : 0) + prio(p) * 1.5 + (nowOn().some((x) => x.p === p.id) ? 5 : 0) + (planHas(p.id) ? 14 : 0); };
 const weight = (p) => pulse(p) + urge(p);
 let sizeOf = {}; const size = (p) => p.links.length + stepsOf(p).length + (sizeOf[p.id] || 0);
 const measure = () => { sizeOf = {}; if (!PUBLIC) chats().forEach((x) => { if (x.p) sizeOf[x.p] = (sizeOf[x.p] || 0) + 1; }); };
@@ -163,8 +163,8 @@ const RANKER = { "": weight, most: (p) => worked(p, per()), last: (p) => -(-unti
 const ranked = (ps) => { const f = rankBy() === "last" ? (p) => until(p.last) : RANKER[rankBy()], m = new Map(ps.map((p) => [p, f(p)])); return [...ps].sort((a, b) => m.get(b) - m.get(a) || b.last.localeCompare(a.last)); };
 const why = (p) => { // the strongest reason, in a few words
   const on = dueOf(p), n = on ? until(on) : 99, w = worked(p, 7), old = -until(p.last), had = worked(p, 80, 10);
-  return n < 0 ? "Was due " + short(on) : n <= 28 ? (n ? "Due " + short(on) : "Due today") : prio(p) === 3 ? "High priority" : mark(p.id).pin ? "Pinned" : w > 1 ? plural(w, "day") + " this week" : old > 9 && had >= 4 && !["finished", "hold"].includes(mood(p)) ? "Quiet for " + old + " days" : old < 1 ? "Worked on today" : "Last worked " + ago(p.last).toLowerCase(); };
-const upNext = () => ranked(shown().filter((p) => !only || p.world === only)).filter((p) => !["finished", "hold"].includes(mood(p)))[0];
+  return planHas(p.id) ? "In today's plan" : n < 0 ? "Was due " + short(on) : n <= 28 ? (n ? "Due " + short(on) : "Due today") : prio(p) === 3 ? "High priority" : mark(p.id).pin ? "Pinned" : w > 1 ? plural(w, "day") + " this week" : old > 9 && had >= 4 && !["finished", "hold"].includes(mood(p)) ? "Quiet for " + old + " days" : old < 1 ? "Worked on today" : "Last worked " + ago(p.last).toLowerCase(); };
+const upNext = () => plan().filter((x) => by[x.id] && !ticked(x.id, x.a.k) && (!only || x.w === only)).map((x) => by[x.id])[0] || ranked(shown().filter((p) => !only || p.world === only)).filter((p) => !["finished", "hold"].includes(mood(p)))[0];
 const split3 = (v) => { // two natural breaks, so groups follow the gaps in the numbers and not fixed limits
   const u = [...new Set(v)].sort((a, b) => a - b); if (u.length < 3) return [u[u.length - 1] ?? 1, u[0] ?? 1]; const all_ = [...v].sort((a, b) => a - b), off = (l) => { const m = l.reduce((a, x) => a + x, 0) / l.length; return l.reduce((a, x) => a + (x - m) ** 2, 0); }; let best = 1 / 0, out_ = [u[2], u[1]];
   for (let i = 1; i < u.length - 1; i++) for (let j = i + 1; j < u.length; j++) { const e = off(all_.filter((x) => x < u[i])) + off(all_.filter((x) => x >= u[i] && x < u[j])) + off(all_.filter((x) => x >= u[j])); if (e < best) { best = e; out_ = [u[j], u[i]]; } } return out_; };
@@ -234,9 +234,49 @@ function stepRow(r) {
       a.go && safe(a.go.u) && out({ class: "btn main" }, a.go.u, a.go.t), a.links?.map((l) => safe(l.u) && out({ class: "btn" }, l.u, l.t)),
       [["Tomorrow", 1, "tomorrow"], ["Next week", 7, "next week"]].map(([t, n, w]) => el("button", { type: "button", class: "btn", onclick: () => { open = ""; nap(r.id, a.k, n).then((ok) => ok && toast("Moved to " + w, () => nap(r.id, a.k, 0))); } }, t)),
       a.own && el("button", { type: "button", class: "btn", onclick: () => addSheet(r.id, a) }, "Edit"),
+      !PUBLIC && (planned(r) ? el("button", { type: "button", class: "btn", onclick: () => offPlan(r) }, "Take off the plan") : plan().length < PLAN && el("button", { type: "button", class: "btn", onclick: () => onPlan(r) }, "Plan for today")),
       el("button", { type: "button", class: "btn", onclick: () => askSheet(r) }, "Ask Claude"),
       by[r.id] && el("a", { class: "btn", href: "#" + r.id }, "Project")));
 }
+// ---- today's plan ----
+const PLAN = 3, dayKey = () => iso(new Date());
+const planRow = (x) => { const p = by[x.id], a = x.id === "own" ? mine("own").find((q) => q.k === x.k) : x.id === "checks" ? data.checks.find((q) => q.k === x.k) : p && stepsOf(p).find((q) => q.k === x.k); return a ? { id: x.id, w: p ? p.world : "none", name: p ? p.name : x.id === "checks" ? "Security" : "No project", a } : null; };
+const planOf = () => (mark("plan").items || []).filter((x) => x?.k).map(planRow).filter((x) => x && !napping(x));
+const plan = () => PUBLIC || mark("plan").day !== dayKey() ? [] : planOf();
+const leftOver = () => PUBLIC || !mark("plan").day || mark("plan").day >= dayKey() ? [] : planOf().filter((x) => !ticked(x.id, x.a.k));
+const same = (x) => (y) => y.id === x.id && y.a.k === x.a.k;
+const planned = (x) => plan().some(same(x));
+const planHas = (id) => plan().some((x) => x.id === id && !ticked(id, x.a.k));
+const setPlan = (rows) => { const day_ = dayKey(), items = rows.slice(0, PLAN).map((x) => ({ id: x.id, k: x.a.k })); return save("plan", () => ({ day: day_, items })); };
+const offPlan = (x) => { const was = plan(); open = ""; return setPlan(was.filter((y) => !same(x)(y))).then((ok) => ok && toast("Off today's plan", () => setPlan(was))); };
+const onPlan = (x) => { open = ""; return setPlan([...plan(), x]).then((ok) => ok && toast("On today's plan", () => setPlan(plan().filter((y) => !same(x)(y))))); };
+const dayWord = (d) => until(d) === -1 ? "yesterday" : until(d) > -7 ? fmt(day(d), { weekday: "long" }) : short(d);
+function drawPlan() {
+  const box = $("pl"); box.hidden = PUBLIC || (!data.projects.length && !mine("own").length); if (box.hidden) return;
+  const l = plan(), rest = leftOver(), n = l.filter((x) => ticked(x.id, x.a.k)).length;
+  if (!l.length) return box.replaceChildren(el("button", { type: "button", id: "pl-go", onclick: planSheet }, icon(PLAN_I), el("span", {}, el("b", {}, "Plan your day"), el("small", {}, rest.length ? rest.length + " left from " + dayWord(mark("plan").day) : "Pick up to three things"))), rest.length ? el("button", { type: "button", class: "btn", id: "pl-keep", onclick: () => setPlan(rest).then((ok) => ok && toast("Carried over")) }, "Carry over") : "");
+  box.replaceChildren(el("div", { class: "plh" }, el("h2", {}, "Today's plan"), el("span", { class: "plb", role: "img", "aria-label": n + " of " + l.length + " done" }, l.map((x) => el("i", { class: x.w + (ticked(x.id, x.a.k) ? " on" : "") }))), el("button", { type: "button", class: "link", id: "pl-ed", onclick: planSheet }, "Change")),
+    el("ul", { class: "rows", id: "pl-list" }, l.map((x) => { const li = stepRow(x); if (ticked(x.id, x.a.k)) li.classList.add("gone"); return li; })),
+    n === l.length ? el("p", { class: "soft small", id: "pl-end" }, "All done for today.") : "");
+}
+const PLAN_I = '<path d="M2.5 4.200l1.200 1.200 2-2.400M2.500 11.200l1.200 1.200 2-2.400M8.500 4.500h5M8.500 11.500h5"/>';
+function planSheet() {
+  const f = el("input", { id: "pl-q", autocomplete: "off", maxLength: 120, placeholder: "Find a step, or type a new one", "aria-label": "Find a step, or type a new one" }), box = el("div", { class: "nwp" }), foot = el("div", { class: "plf" }), old = leftOver();
+  let base = [...plan(), ...old], more = false; queue().forEach((x) => { if (!base.some(same(x))) base.push(x); });
+  const add = async (t) => { const w = when(t), g = guess(t), text = (w && without(t, w)) || t, to = by[g] ? g : "own", st_ = { k: "me" + Date.now().toString(36), t: text, do: text, own: true, ...(w ? { by: w.on } : {}) }; if (!await putStep(to, st_)) return; const x = planRow({ id: to, k: st_.k }); base = [x, ...base]; f.value = ""; if (plan().length < PLAN) setPlan([...plan(), x]); else toast("Step added. Your plan already has three."); fill(); };
+  const flip = (x) => { const l = plan(); if (l.some(same(x))) setPlan(l.filter((y) => !same(x)(y))); else if (l.length >= PLAN) return toast("Three is the most. Take one off first."); else setPlan([...l, x]); fill(); };
+  const fill = () => {
+    const t = f.value.trim(), w = t.toLowerCase(), l = plan(), hits = base.filter((x) => !w || (x.a.t + " " + x.name).toLowerCase().includes(w)), some = w || more ? hits.slice(0, 40) : hits.slice(0, 7), at_ = document.activeElement?.id;
+    box.replaceChildren(...[t && el("button", { type: "button", class: "np", id: "pl-new", onclick: () => add(t) }, el("span", { class: "plq" }, icon(PLUS)), el("span", {}, el("b", {}, "Add \u201c" + t + "\u201d"), el("small", {}, "A new step"))),
+      ...some.map((x) => { const i = l.findIndex(same(x)); return el("button", { type: "button", class: "np plp " + x.w, id: "pp-" + x.id + "-" + x.a.k, "aria-pressed": String(i >= 0), onclick: () => flip(x) }, by[x.id] ? logo(by[x.id]) : el("span", { class: "plq" }, sq()), el("span", {}, el("b", {}, x.a.t), el("small", {}, x.name + (x.a.by ? ", due " + short(x.a.by) : "") + (old.some(same(x)) ? ", left from " + dayWord(mark("plan").day === dayKey() ? oldDay : mark("plan").day) : ""))), el("i", { class: "plc", "aria-hidden": "true" }, i >= 0 ? String(i + 1) : "")); }),
+      !w && !more && hits.length > 7 && el("button", { type: "button", class: "less", onclick: () => { more = true; fill(); } }, "Show " + (hits.length - 7) + " more")].filter(Boolean));
+    const free = base.filter((x) => !l.some(same(x)) && !ticked(x.id, x.a.k)); foot.replaceChildren(el("b", {}, l.length + " of " + PLAN), l.length < PLAN && free.length ? el("button", { type: "button", class: "btn", id: "pl-auto", onclick: () => { const a = [...plan()]; for (const x of free) if (a.length < PLAN && !a.some((y) => y.id === x.id)) a.push(x); for (const x of free) if (a.length < PLAN && !a.some(same(x))) a.push(x); setPlan(a); fill(); } }, "Pick for me") : el("span"), el("button", { type: "button", class: "btn main", id: "pl-ok", onclick: () => $("sheet").close() }, "Done"));
+    if (at_) document.getElementById(at_)?.focus({ preventScroll: true });
+  };
+  const oldDay = mark("plan").day; f.addEventListener("input", fill); f.addEventListener("keydown", (e) => { if (e.key === "Enter" && f.value.trim()) { e.preventDefault(); ($("pl-new") && !box.querySelector(".plp") ? $("pl-new") : box.querySelector(".plp"))?.click(); } });
+  openSheet("plan", head("", fmt(today(), { weekday: "long", month: "long", day: "numeric" }), "Plan your day"), el("div", { class: "bd" }, f, box, foot)); fill();
+}
+let planDay = "";
 const count = (t) => { const n = {}; shown().forEach((p) => { if (!t || p.world === t) n[mood(p)] = (n[mood(p)] || 0) + 1; }); return n; };
 function drawToday() {
   const n = count(), have = ORDER.filter((m) => n[m]);
@@ -245,7 +285,7 @@ function drawToday() {
   $("streak").replaceChildren(...(k.run > 1 ? [el("b", {}, k.run + " days"), " in a row"] : k.best ? ["Best day ", el("b", {}, k.best)] : []));
   for (const v of ["shapes", "logos"]) $("look-" + v).setAttribute("aria-pressed", String(look() === v));
   $("cal").replaceChildren(cal("days", shown().filter((p) => !only || p.world === only), $("cal-tip")), el("div", { class: "leg", role: "group", "aria-label": "Show one topic" }, live().map((w) => el("button", { type: "button", id: "o-" + w.id, class: w.id, "aria-pressed": String(only === w.id), onclick: () => { only = only === w.id ? "" : w.id; delete spot.days; draw(); } }, sq(), w.name)), el("span", { class: "amt", "aria-hidden": "true" }, "1", [1, 2, 3, 4].map((v) => el("i", { class: "l" + v })), "4+")));
-  drawTv(); drawHeat(); drawNow(); drawNotes();
+  planDay = dayKey(); drawPlan(); drawTv(); drawHeat(); drawNow(); drawNotes();
   const rv = review(); $("review-n").textContent = rv.moved.length + (rv.moved.length === 1 ? " project" : " projects") + " moved forward";
   $("all-pages").textContent = "All " + pages().length + " pages";
   $("sh-link").hidden = !shared; if (shared) $("sh-link").replaceChildren("Shared assets: " + shared.items.length, drafted() ? el("span", { class: "sy warn" }, drafted() + " drafted") : el("span", { class: "sy bad" }, shared.items.filter(differs).length + " differ"));
@@ -255,8 +295,8 @@ function drawToday() {
     return el("a", { class: "tile " + w.id, href: "#in-" + w.id }, sq(), el("b", {}, w.name), el("small", {}, ps.length + (ps.length === 1 ? " project" : " projects") + (on && ps.length > 1 ? ", " + on + " active" : "")), el("i", { class: "bar", style: "--v:" + Math.round(100 * on / (ps.length || 1)) + "%", "aria-hidden": "true" })); }));
   $("mix").replaceChildren(
     ...have.map((m) => el("button", { type: "button", id: "k-" + m, onclick: () => { status = m; topic = ""; go("projects"); } }, el("b", {}, String(n[m]), st(m)), MOODS[m])));
-  const q = queue(), show = all ? q : q.slice(0, FIRST);
-  $("n-steps").textContent = q.length || "";
+  const q = queue().filter((x) => !planned(x)), show = all ? q : q.slice(0, FIRST);
+  $("n-steps").textContent = q.length || ""; $("n-steps").previousSibling.textContent = plan().length ? "Also needs you " : "Needs you ";
   $("steps").replaceChildren(...(show.length ? show.map(stepRow) : [el("li", { class: "soft pad" }, "Nothing is waiting on you.")]));
   const line = (r, end) => el("li", { class: "step " + r.w }, el("div", { class: "line plain" }, el("span", { class: "what" }, el("b", {}, r.a.t), el("small", {}, sq(), r.name)), end));
   const late = open_().filter(napping), did = done();
@@ -494,7 +534,7 @@ function drawTv() {
   const W = Math.floor($("tv-art").clientWidth) || 350; $("tv-art").replaceChildren(v === "dial" ? dial(W) : v === "timeline" ? timeline_(W) : v === "levels" ? levels(W, leaders(W > 700 ? 14 : 8).filter(lately).sort((a, b) => lately(b) - lately(a)).map((p) => ({ p, steps: Array(lately(p)).fill(1) })), ringOn, (id) => { ringOn = ringOn === id ? "" : id; draw(); }, "day") : v === "stream" ? stream(W, (id) => only && only !== id ? Array(26).fill(0) : shown().filter((p) => p.world === id).reduce((a, p) => a.map((x, i) => x + weeks(p)[i]), Array(26).fill(0)), only, null, wkOn, (k) => { wkOn = wkOn === k ? -1 : k; draw(); }) : blocks_(W));
   quicken(v); const most = v === "timeline" ? 2 : 4;
   const p = by[ringOn], cur = nowOn()[0], up = p ? null : cur ? by[cur.p] : upNext(), wk = v === "stream" && wkOn >= 0, l = v === "timeline" && tvDay >= 0 ? inView().filter((q) => q.days.includes(tvDay)) : wk ? inView().filter((q) => weeks(q)[wkOn]).sort((a, b) => weeks(b)[wkOn] - weeks(a)[wkOn]) : [];
-  (v === "timeline" ? ($("tv-one").replaceChildren(), $("tl-day")) : $("tv-one")).replaceChildren(...(["dial", "levels"].includes(v) ? [p && !hidden(p) ? el("a", { class: "pickd " + p.world, href: "#" + p.id }, logo(p), el("span", {}, el("b", {}, p.name), el("small", {}, v === "dial" && ringWk[0] === p.id && ringWk[1] >= 0 ? wkName(ringWk[1]) + ", " + plural(weeks(p)[ringWk[1]], "day") : "Last worked " + ago(p.last).toLowerCase())), icon('<path d="m6 3 5 5-5 5"/>')) : up ? el("a", { class: "pickd next " + up.world, href: "#" + up.id }, logo(up), el("span", {}, el("b", {}, up.name), el("small", {}, ...(cur ? [el("i", { class: "live" + (mineLive(cur) ? "" : " still"), "aria-hidden": "true" }), "Working on it, ", el("span", { "data-at": cur.at }, since(cur.at))] : ["Up next. " + why(up)]))), icon('<path d="m6 3 5 5-5 5"/>')) : el("p", {}, v === "dial" ? "Tap a ring to see its project and week" : "Each block is a day worked. Tap a bar")]
+  (v === "timeline" ? ($("tv-one").replaceChildren(), $("tl-day")) : $("tv-one")).replaceChildren(...(["dial", "levels"].includes(v) ? [p && !hidden(p) ? el("a", { class: "pickd " + p.world, href: "#" + p.id }, logo(p), el("span", {}, el("b", {}, p.name), el("small", {}, v === "dial" && ringWk[0] === p.id && ringWk[1] >= 0 ? wkName(ringWk[1]) + ", " + plural(weeks(p)[ringWk[1]], "day") : "Last worked " + ago(p.last).toLowerCase())), icon('<path d="m6 3 5 5-5 5"/>')) : up ? el("a", { class: "pickd next " + up.world, href: "#" + up.id }, logo(up), el("span", {}, el("b", {}, up.name), el("small", {}, ...(cur ? [el("i", { class: "live" + (mineLive(cur) ? "" : " still"), "aria-hidden": "true" }), "Working on it, ", el("span", { "data-at": cur.at }, since(cur.at))] : [planHas(up.id) ? "Up next in today's plan" : "Up next. " + why(up)]))), icon('<path d="m6 3 5 5-5 5"/>')) : el("p", {}, v === "dial" ? "Tap a ring to see its project and week" : "Each block is a day worked. Tap a bar")]
     : l.length ? [el("div", { class: "dayl" }, el("b", {}, wk ? wkName(wkOn) : fmt(at(tvDay), { weekday: "short", month: "short", day: "numeric" })), ...(l.length > most && autoAt === (v === "stream" ? wkOn : tvDay) ? l.slice(0, most - 1) : l).map((q) => el("a", { class: q.world, href: "#" + q.id }, sq(), q.name)), l.length > most && autoAt === (v === "stream" ? wkOn : tvDay) && el("button", { type: "button", class: "less", onclick: () => { autoAt = -2; drawTv(); } }, "and " + (l.length - most + 1) + " more"))] : v === "stream" ? [el("p", {}, wk ? wkName(wkOn) + ": nothing seen" : "Tap a week to see its projects")] : []));
   const n = live().map((w) => [w, shown().filter((q) => q.world === w.id).reduce((a, q) => a + lately(q), 0)]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]), sum = n.reduce((a, x) => a + x[1], 0) || 1;
   queueMicrotask(() => { if (!$("tv-how")) $("tv-mix").append(el("button", { type: "button", id: "tv-how", onclick: arrange }, RANK.find((x) => x[0] === rankBy())[1] + ", " + perName())); });
@@ -667,7 +707,7 @@ function drawNow() {
   const part = (k, name, rows) => rows.length ? el("section", { class: "grp" }, el("div", { class: "ph" }, foldH("nw-" + k, name, el("span", {}, String(rows.length)))), shutG("nw-" + k) ? null : rows) : null;
   $("nw-full").replaceChildren(...[el("section", { class: "grp" }, el("div", { class: "ph" }, el("h2", {}, "You")), on.map(onRow), pickNow()), part("w", "Claude is working on", w.map(taskRow)), part("r", "Ready for you", rd.map(taskRow)), part("s", "Stopped", s_.map(taskRow))].filter(Boolean)); $("nw-note").textContent = asOf;
 }
-setInterval(() => { document.querySelectorAll("[data-at]").forEach((n) => { n.textContent = since(n.dataset.at); }); if (["today", "now", "projects"].includes(view) && !$("sheet").open && !document.hidden && [...liveIds()].join() !== liveSig) { liveSig = [...liveIds()].join(); draw(); } }, 30000);
+setInterval(() => { if (view === "today" && planDay && planDay !== dayKey() && !$("sheet").open && !document.hidden) draw(); document.querySelectorAll("[data-at]").forEach((n) => { n.textContent = since(n.dataset.at); }); if (["today", "now", "projects"].includes(view) && !$("sheet").open && !document.hidden && [...liveIds()].join() !== liveSig) { liveSig = [...liveIds()].join(); draw(); } }, 30000);
 
 // ---- sticky notes: each one is its own record, so two devices don't overwrite each other ----
 const PUBLIC = document.documentElement.hasAttribute("data-public");
@@ -969,7 +1009,7 @@ function infoSheet() {
     el("details", { style: "margin-top:6px" }, el("summary", {}, "How to read it"), el("ul", { class: "txt" },
       ORDER.slice(0, 4).map((m, i) => el("li", {}, MOODS[m] + ": " + ["only you can take the next step.", "work was seen in the " + data.activeDays + " days before the last check.", "nothing seen since its last date.", "delivered, or its date has passed."][i])),
       el("li", {}, "Dial: each ring is a project and each piece is a week, brighter when you worked more days. The white hand is today."), el("li", {}, "Timeline: work is on the left of the white line, and due dates are on the right. Tap the top bars to see one day."), el("li", {}, "Blocks: the bigger the block, the more you worked on it lately, or the more is in it if you put Biggest first."), el("li", {}, "Levels: each bar is a project, and each block is a day worked."), el("li", {}, "Stream: each band is a topic, wider in weeks with more work."), el("li", {}, "On Pages, the same views show how many pages each project has. Tap a project to see its pages and copy their links."), el("li", {}, "Heat map: each square is one day, in the color and shape of its busiest topic."), el("li", {}, "A lock marks a private repo, which opens only when you're signed in to GitHub."), el("li", {}, "Activity counts days with a GitHub commit or a project's latest page update. Automatic updates are left out."),
-      el("li", {}, "Your steps, ticks, pins, priorities, target dates, notes, hidden projects and design are saved here. They don't change your repos, channels or tasks."), el("li", {}, "Dates, activity and new repos come from GitHub when Claude checks. Summaries and next steps are from " + short(data.textChecked) + "."), el("li", {}, "Smart puts first what is due, pinned or high priority, then what you worked on most and most recently."), el("li", {}, "On a keyboard, press N for a new step, M for a note and / to search."))),
+      el("li", {}, "Your steps, ticks, pins, priorities, target dates, notes, hidden projects and design are saved here. They don't change your repos, channels or tasks."), el("li", {}, "Dates, activity and new repos come from GitHub when Claude checks. Summaries and next steps are from " + short(data.textChecked) + "."), el("li", {}, "Smart puts first what is due, pinned or high priority, then what you worked on most and most recently."), !PUBLIC && el("li", {}, "Today's plan holds up to three steps. What you don't finish can carry over the next day."), el("li", {}, "On a keyboard, press N for a new step, M for a note, P to plan your day and / to search."))),
     el("details", {}, el("summary", {}, "What may be missing"), el("p", {}, "Read from " + data.read + "."), el("ul", { class: "txt", style: "margin-top:10px" }, data.gaps.map((g) => el("li", {}, g))))));
   paint();
 }
@@ -1036,7 +1076,7 @@ function start(was) {
   $("dark").addEventListener("click", () => setMode(isDark() ? "light" : "dark")); sys.addEventListener("change", paint);
   for (const i of ["away", "choose", "eye"]) $(i).addEventListener("click", pickSheet);
   $("more-heat").addEventListener("click", () => { allHeat = !allHeat; draw(); });
-  addEventListener("keydown", (e) => { if (e.metaKey || e.ctrlKey || e.altKey || $("sheet").open || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) return; if (e.key === "/") { e.preventDefault(); $("find").click(); } else if (e.key === "n") { e.preventDefault(); addSheet(""); } else if (e.key === "m" && !PUBLIC) { e.preventDefault(); noteSheet(); } });
+  addEventListener("keydown", (e) => { if (e.metaKey || e.ctrlKey || e.altKey || $("sheet").open || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) return; if (e.key === "/") { e.preventDefault(); $("find").click(); } else if (e.key === "n") { e.preventDefault(); addSheet(""); } else if (e.key === "p" && !PUBLIC) { e.preventDefault(); planSheet(); } else if (e.key === "m" && !PUBLIC) { e.preventDefault(); noteSheet(); } });
   $("find").addEventListener("click", () => { status = ""; view = "projects"; topic = ""; go("projects"); show(); $("f-q").focus(); });
   $("filt").addEventListener("click", () => { const on = $("v-projects").classList.toggle("filtering"); $("filt").setAttribute("aria-expanded", String(on)); });
   $("more").addEventListener("click", () => { all = !all; draw(); });
