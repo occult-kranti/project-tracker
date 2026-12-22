@@ -5,7 +5,7 @@
 <title>Project manager</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@88,400..800&family=Geist:wght@400..700&family=Instrument+Sans:wght@400..700&family=Geist+Mono:wght@400..700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=80fe17b7">
+<link rel="stylesheet" href="style.css?v=c88f0d6a">
 </head>
 <body>
 <nav aria-label="Main" class="band">
@@ -13,6 +13,7 @@
   <a href="#today" id="t-today">Today</a>
   <a href="#projects" id="t-projects">Projects</a>
   <a href="#pages" id="t-pages">Pages</a>
+  <a href="#chats" id="t-chats">Chats</a>
   <a href="#menu" id="t-menu">More</a>
   <div id="topics" hidden></div>
 </nav>
@@ -22,7 +23,7 @@
     <button type="button" id="dark" aria-label="Switch to dark mode"></button>
     <button type="button" id="find" aria-label="Search projects"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8"/></svg></button>
     <button type="button" id="info" aria-label="Settings and about this page"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h.01M10 10h.01M15 10h.01"/></svg></button>
-    <button type="button" id="add" aria-label="New step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+    <button type="button" id="add" aria-label="Add a step, a note or a chat"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
   </header>
 
   <section id="v-today" aria-labelledby="h">
@@ -44,6 +45,7 @@
             <div id="hm"></div>
             <button type="button" id="hm-more" class="less" hidden></button>
           </section>
+          <section class="sec" id="nw-sec"><div class="sh2"><h2>Working on now</h2><a href="#now" id="nw-all"></a></div><div id="nw-list"></div></section>
           <div class="duo">
         <div>
           <section class="sec">
@@ -70,8 +72,25 @@
           </section>
         </div>
       </div>
+      <section class="sec" id="nt-sec"><div class="sh2"><h2>Notes</h2><a href="#notes" id="nt-all"></a></div><div id="nt-today" class="sns"></div></section>
       <button type="button" id="away" class="less mute"></button>
     </div>
+  </section>
+
+  <section id="v-now" aria-labelledby="h" hidden><div class="in"><div id="nw-full"></div><p id="nw-note" class="soft small"></p></div></section>
+
+  <section id="v-notes" aria-labelledby="h" hidden>
+    <div class="band"><input id="nt-q" class="find" type="search" placeholder="Search notes" aria-label="Search notes" autocomplete="off"></div>
+    <div class="in"><div id="nt-list" class="sns"></div><p id="nt-none" class="soft pad" hidden>No match.</p></div>
+  </section>
+
+  <section id="v-chats" aria-labelledby="h" hidden>
+    <div class="band">
+      <div class="go" id="ch-go"></div>
+      <input id="ch-q" class="find" type="search" placeholder="Search chats" aria-label="Search chats" autocomplete="off">
+      <div id="ch-kind" class="tabs" role="group" aria-label="Filter by kind"></div>
+    </div>
+    <div class="in"><div id="ch-list"></div><p id="ch-none" class="soft pad" hidden>No match.</p><p id="ch-note" class="soft small"></p></div>
   </section>
 
   <section id="v-menu" aria-labelledby="h" hidden>
@@ -82,14 +101,14 @@
     <div class="band">
       <div class="tools">
         <input id="f-q" type="search" placeholder="Search" aria-label="Search projects" autocomplete="off">
-        <button type="button" id="filt" aria-expanded="false">Filter</button>
+        <button type="button" id="filt" aria-expanded="false">Group</button>
         <div class="seg lay" role="group" aria-label="Layout"><button type="button" id="lay-list">List</button><button type="button" id="lay-board">Board</button></div>
         <button type="button" id="eye" aria-label="Choose projects to show"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg></button>
       </div>
       <div id="chips" role="group" aria-label="Filter by topic"></div>
     </div>
     <div class="in">
-      <div class="sort"><select id="f-status" aria-label="Filter by status"></select><select id="f-group" aria-label="Group by"><option value="topic">Group by topic</option><option value="status">Group by status</option><option value="priority">Group by priority</option><option value="recent">Group by date</option></select></div>
+      <div class="sort"><select id="f-status" aria-label="Filter by status"></select><select id="f-group" aria-label="Group by"><option value="smart">Smart groups</option><option value="recent">By when you last worked</option><option value="often">By how often you work</option><option value="size">By size</option><option value="due">By due date</option><option value="topic">By topic</option><option value="status">By status</option><option value="priority">By priority</option></select></div>
       <div id="list"></div>
       <div id="board" hidden></div>
       <p id="none" class="soft pad" hidden>No match. <button type="button" id="f-clear" class="link">Clear</button></p>
@@ -106,6 +125,7 @@
       <div id="pg-kind" class="tabs" role="group" aria-label="Filter by kind"></div>
     </div>
     <div class="in">
+      <button type="button" id="pg-fold" class="link fall" hidden></button>
       <div id="pg-list"></div>
       <p id="pg-none" class="soft pad" hidden>No match. <button type="button" id="pg-clear" class="link">Clear</button></p>
       <p id="pg-note" class="soft small"></p>
@@ -186,6 +206,6 @@
 <div id="toast" role="status" aria-live="polite" hidden><span></span><button type="button" id="undo">Undo</button></div>
 <script src="local.js?v=7deff5db"></script>
 <script src="logos.js?v=ea21f5c7"></script>
-<script src="app.js?v=75f20df7"></script>
+<script src="app.js?v=7f77b4b6"></script>
 </body>
 </html>

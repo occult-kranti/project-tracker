@@ -1,0 +1,39 @@
+{
+ "worlds": [
+  {
+   "id": "daftar",
+   "name": "Apps",
+   "type": "Apps"
+  },
+  {
+   "id": "games",
+   "name": "Games",
+   "type": "Games"
+  },
+  {
+   "id": "research",
+   "name": "Research",
+   "type": "Research"
+  },
+  {
+   "id": "astrology",
+   "name": "Creative",
+   "type": "Creative"
+  },
+  {
+   "id": "space",
+   "name": "Writing",
+   "type": "Writing"
+  },
+  {
+   "id": "india",
+   "name": "Business",
+   "type": "Business"
+  },
+  {
+   "id": "other",
+   "name": "Personal",
+   "type": "Personal"
+  }
+ ]
+}

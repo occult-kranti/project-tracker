@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-starter data-skin="report" data-today="dial" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<title>Project manager</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@88,400..800&family=Geist:wght@400..700&family=Instrument+Sans:wght@400..700&family=Geist+Mono:wght@400..700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css?v=168f2828">
+</head>
+<body>
+<nav aria-label="Main" class="band">
+  <p class="brand">Project manager</p>
+  <a href="#today" id="t-today">Today</a>
+  <a href="#projects" id="t-projects">Projects</a>
+  <a href="#pages" id="t-pages">Pages</a>
+  <a href="#chats" id="t-chats">Chats</a>
+  <a href="#menu" id="t-menu">More</a>
+  <div id="topics" hidden></div>
+</nav>
+<main>
+  <header class="band">
+    <div><h1 id="h">Today</h1><p id="sub"></p></div>
+    <button type="button" id="dark" aria-label="Switch to dark mode"></button>
+    <button type="button" id="find" aria-label="Search projects"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8"/></svg></button>
+    <button type="button" id="info" aria-label="Settings and about this page"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h.01M10 10h.01M15 10h.01"/></svg></button>
+    <button type="button" id="add" aria-label="Add a step, a note or a chat"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+  </header>
+
+  <section id="v-today" aria-labelledby="h">
+    <div id="hi" hidden></div>
+    <div id="tv"><div id="tv-art"></div><div id="tv-one"></div><div id="tv-mix" role="group" aria-label="Show one topic"></div><div id="tv-pick" role="group" aria-label="View"></div></div>
+    <div class="band">
+      <div class="hero">
+        <div>
+          <div class="calbar"><p id="streak"></p><div class="seg small" role="group" aria-label="Heat map style"><button type="button" id="look-shapes">Shapes</button><button type="button" id="look-logos">Logos</button></div></div>
+          <div id="cal"></div>
+        </div>
+        <div id="cal-tip"></div>
+      </div>
+    </div>
+    <div class="in">
+      <div class="sum"><div id="mix"></div><button type="button" id="review"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5.5L12.5 5.5V13.5H4zM6.2 7h4M6.2 9.5h4"/></svg><span><b>Weekly review</b><span id="review-n"></span></span><i class="go-r" aria-hidden="true"></i></button></div>
+      <div id="tiles" role="group" aria-label="Topics"></div>
+      <section class="sec" id="hm-sec">
+            <h2>Projects by week</h2>
+            <div id="hm"></div>
+            <button type="button" id="hm-more" class="less" hidden></button>
+          </section>
+          <section class="sec" id="nw-sec"><div class="sh2"><h2>Working on now</h2><a href="#now" id="nw-all"></a></div><div id="nw-list"></div></section>
+          <div class="duo">
+        <div>
+          <section class="sec">
+            <h2>Needs you <span id="n-steps"></span></h2>
+            <ul id="steps" class="rows"><li class="soft pad">Loading…</li></ul>
+            <button type="button" id="more" class="less" hidden></button>
+            <details id="late" class="fold" hidden><summary></summary><ul class="rows"></ul></details>
+            <details id="did" class="fold" hidden><summary></summary><ul class="rows"></ul></details>
+          </section>
+          <section class="sec">
+            <h2>Recent projects</h2>
+            <div id="moving" class="rows"></div>
+          </section>
+        </div>
+        <div>
+          <section class="sec wide-only">
+            <h2>Coming up</h2>
+            <div id="soon" class="rows"></div>
+          </section>
+          <section class="sec">
+            <div class="sh2"><h2 id="dock-h">Quick open</h2><a href="#pages" id="all-pages">All pages</a></div>
+            <div id="dock" role="group" aria-labelledby="dock-h"></div>
+            <a href="#shared" class="libl" id="sh-link" hidden></a>
+          </section>
+        </div>
+      </div>
+      <section class="sec" id="nt-sec"><div class="sh2"><h2>Notes</h2><a href="#notes" id="nt-all"></a></div><div id="nt-today" class="sns"></div></section>
+      <button type="button" id="away" class="less mute"></button>
+    </div>
+  </section>
+
+  <section id="v-now" aria-labelledby="h" hidden><div class="in"><div id="nw-full"></div><p id="nw-note" class="soft small"></p></div></section>
+
+  <section id="v-notes" aria-labelledby="h" hidden>
+    <div class="band"><input id="nt-q" class="find" type="search" placeholder="Search notes" aria-label="Search notes" autocomplete="off"></div>
+    <div class="in"><div id="nt-list" class="sns"></div><p id="nt-none" class="soft pad" hidden>No match.</p></div>
+  </section>
+
+  <section id="v-chats" aria-labelledby="h" hidden>
+    <div class="band">
+      <div class="go" id="ch-go"></div>
+      <input id="ch-q" class="find" type="search" placeholder="Search chats" aria-label="Search chats" autocomplete="off">
+      <div id="ch-kind" class="tabs" role="group" aria-label="Filter by kind"></div>
+    </div>
+    <div class="in"><div id="ch-list"></div><p id="ch-none" class="soft pad" hidden>No match.</p><p id="ch-note" class="soft small"></p></div>
+  </section>
+
+  <section id="v-menu" aria-labelledby="h" hidden>
+    <div class="in" id="menu"></div>
+  </section>
+
+  <section id="v-projects" aria-labelledby="h" hidden>
+    <div class="band">
+      <div class="tools">
+        <input id="f-q" type="search" placeholder="Search" aria-label="Search projects" autocomplete="off">
+        <button type="button" id="filt" aria-expanded="false">Group</button>
+        <div class="seg lay" role="group" aria-label="Layout"><button type="button" id="lay-list">List</button><button type="button" id="lay-board">Board</button></div>
+        <button type="button" id="eye" aria-label="Choose projects to show"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg></button>
+      </div>
+      <div id="chips" role="group" aria-label="Filter by topic"></div>
+    </div>
+    <div class="in">
+      <div class="sort"><select id="f-status" aria-label="Filter by status"></select><select id="f-group" aria-label="Group by"><option value="smart">Smart groups</option><option value="recent">By when you last worked</option><option value="often">By how often you work</option><option value="size">By size</option><option value="due">By due date</option><option value="topic">By topic</option><option value="status">By status</option><option value="priority">By priority</option></select></div>
+      <div id="list"></div>
+      <div id="board" hidden></div>
+      <p id="none" class="soft pad" hidden>No match. <button type="button" id="f-clear" class="link">Clear</button></p>
+      <button type="button" id="choose" class="less mute"></button>
+    </div>
+  </section>
+
+  <section id="v-pages" aria-labelledby="h" hidden>
+    <div id="pv"><div id="pv-art"></div><p id="pv-key"></p><div id="pv-one"></div><div id="pv-rank"></div></div>
+    <div class="band">
+      <div class="seg sw2" role="group" aria-label="Library"><a href="#pages">Pages</a><a href="#shared">Shared</a></div>
+      <div id="pg-n" class="pn" role="group" aria-label="Who can open it"></div>
+      <input id="pg-q" class="find" type="search" placeholder="Search pages" aria-label="Search pages" autocomplete="off">
+      <div id="pg-kind" class="tabs" role="group" aria-label="Filter by kind"></div>
+    </div>
+    <div class="in">
+      <button type="button" id="pg-fold" class="link fall" hidden></button>
+      <div id="pg-list"></div>
+      <p id="pg-none" class="soft pad" hidden>No match. <button type="button" id="pg-clear" class="link">Clear</button></p>
+      <p id="pg-note" class="soft small"></p>
+    </div>
+  </section>
+
+  <section id="v-shared" aria-labelledby="h" hidden>
+    <div class="band">
+      <div class="seg sw2" role="group" aria-label="Library"><a href="#pages">Pages</a><a href="#shared">Shared</a></div>
+      <div id="sh-n" class="pn" role="group" aria-label="Filter by state"></div>
+      <div class="netw"><div id="net"></div><div id="net-tip"></div></div>
+      <div id="sh-kind" class="tabs" role="group" aria-label="Filter by kind"></div>
+    </div>
+    <div class="in">
+      <div id="sh-list"></div>
+      <p id="sh-none" class="soft pad" hidden>Nothing here. <button type="button" id="sh-clear" class="link">Show all</button></p>
+      <p id="sh-note" class="soft small"></p>
+    </div>
+  </section>
+
+  <section id="v-timeline" aria-labelledby="h" hidden>
+    <div class="band">
+      <div id="heat"></div>
+      <p class="soft" id="tip">Pick a square to see its week.</p>
+      <button type="button" id="more-heat" class="less" hidden></button>
+    </div>
+    <div class="in">
+      <section class="sec">
+        <h2>Coming up</h2>
+        <div id="dates"></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="v-breakdown" aria-labelledby="h" hidden>
+    <div class="band">
+      <div id="span" class="seg" role="group" aria-label="Period"></div>
+      <div id="kpis"></div><p id="kpi-note" class="soft small"></p>
+    </div>
+    <div class="in">
+      <p id="b-none" class="soft pad" hidden>Nothing seen in this period. Pick a longer one.</p>
+      <div id="b-all">
+        <p id="b-lead"></p><p id="b-sub" class="soft"></p>
+        <div id="share" aria-hidden="true"></div>
+        <div id="b-topics"></div>
+        <p class="soft small">One day on one project counts as one.</p>
+        <div class="twin">
+          <section class="sec">
+            <h2>By week</h2>
+            <div class="chart"><span id="cols-max"></span><div id="cols" tabindex="0" role="slider" aria-label="Work by week. Use the arrow keys." aria-valuemin="0"></div></div>
+            <div id="cols-x" aria-hidden="true"></div>
+            <p class="tip" id="wk-tip"></p>
+          </section>
+          <section class="sec">
+            <h2>By weekday</h2>
+            <div id="wdays"></div>
+          </section>
+        </div>
+        <details id="guide"><summary>Color and shape guide</summary>
+          <div>
+            <div class="guide">
+            <div id="wheel" class="wheel" role="img" aria-label="A color wheel with a dot for each topic"></div>
+            <div id="ramps"></div>
+          </div>
+          <ul class="rules">
+            <li><b>Shape and color are the topic.</b></li>
+            <li><b>Brightness is the amount.</b> The brighter the shape, the more projects moved that day.</li>
+            <li><b>Violet is a signal.</b> It only marks what's due or needs you.</li>
+          </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="sh-games" clipPathUnits="objectBoundingBox"><path d="M0.100 0.220Q0.100 0.100 0.220 0.100L0.780 0.100Q0.900 0.100 0.900 0.220L0.900 0.780Q0.900 0.900 0.780 0.900L0.220 0.900Q0.100 0.900 0.100 0.780Z"/></clipPath><clipPath id="sh-research" clipPathUnits="objectBoundingBox"><path d="M.05 .5a.45 .45 0 1 1 .9 0a.45 .45 0 1 1 -.9 0Z"/></clipPath><clipPath id="sh-daftar" clipPathUnits="objectBoundingBox"><path d="M0.429 0.051Q0.500 -0.020 0.571 0.051L0.949 0.429Q1.020 0.500 0.949 0.571L0.571 0.949Q0.500 1.020 0.429 0.949L0.051 0.571Q-0.020 0.500 0.051 0.429Z"/></clipPath><clipPath id="sh-astrology" clipPathUnits="objectBoundingBox"><path d="M0.490 -0.032Q0.500 -0.060 0.510 -0.032L0.642 0.320Q0.652 0.348 0.680 0.358L1.032 0.490Q1.060 0.500 1.032 0.510L0.680 0.642Q0.652 0.652 0.642 0.680L0.510 1.032Q0.500 1.060 0.490 1.032L0.358 0.680Q0.348 0.652 0.320 0.642L-0.032 0.510Q-0.060 0.500 -0.032 0.490L0.320 0.358Q0.348 0.348 0.358 0.320Z"/></clipPath><clipPath id="sh-space" clipPathUnits="objectBoundingBox"><path d="M0.670 0.067Q0.750 0.067 0.790 0.136L0.960 0.431Q1.000 0.500 0.960 0.569L0.790 0.864Q0.750 0.933 0.670 0.933L0.330 0.933Q0.250 0.933 0.210 0.864L0.040 0.569Q0.000 0.500 0.040 0.431L0.210 0.136Q0.250 0.067 0.330 0.067Z"/></clipPath><clipPath id="sh-india" clipPathUnits="objectBoundingBox"><path d="M.02 .74A.48 .48 0 0 1 .98 .74Z"/></clipPath><clipPath id="sh-other" clipPathUnits="objectBoundingBox"><path d="M0.451 0.107Q0.500 0.020 0.549 0.107L0.971 0.853Q1.020 0.940 0.920 0.940L0.080 0.940Q-0.020 0.940 0.029 0.853Z"/></clipPath><clipPath id="sh-fresh" clipPathUnits="objectBoundingBox"><path d="M0.350 0.100Q0.350 0.060 0.390 0.060L0.610 0.060Q0.650 0.060 0.650 0.100L0.650 0.310Q0.650 0.350 0.690 0.350L0.900 0.350Q0.940 0.350 0.940 0.390L0.940 0.610Q0.940 0.650 0.900 0.650L0.690 0.650Q0.650 0.650 0.650 0.690L0.650 0.900Q0.650 0.940 0.610 0.940L0.390 0.940Q0.350 0.940 0.350 0.900L0.350 0.690Q0.350 0.650 0.310 0.650L0.100 0.650Q0.060 0.650 0.060 0.610L0.060 0.390Q0.060 0.350 0.100 0.350L0.310 0.350Q0.350 0.350 0.350 0.310Z"/></clipPath></defs></svg>
+<dialog id="sheet" aria-labelledby="sheet-h"><div id="sheet-in"></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden><span></span><button type="button" id="undo">Undo</button></div>
+<script src="local.js?v=8edc7cb1"></script>
+<script src="logos.js?v=62443df4"></script>
+<script src="app.js?v=0f2dc12e"></script>
+</body>
+</html>
