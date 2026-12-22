@@ -189,7 +189,7 @@ function drawToday() {
   $("streak").replaceChildren(...(k.run > 1 ? [el("b", {}, k.run + " days"), " in a row"] : k.best ? ["Best day ", el("b", {}, k.best)] : []));
   for (const v of ["shapes", "logos"]) $("look-" + v).setAttribute("aria-pressed", String(look() === v));
   $("cal").replaceChildren(cal("days", shown().filter((p) => !only || p.world === only), $("cal-tip")), el("div", { class: "leg", role: "group", "aria-label": "Show one topic" }, live().map((w) => el("button", { type: "button", id: "o-" + w.id, class: w.id, "aria-pressed": String(only === w.id), onclick: () => { only = only === w.id ? "" : w.id; delete spot.days; draw(); } }, sq(), w.name)), el("span", { class: "amt", "aria-hidden": "true" }, "1", [1, 2, 3, 4].map((v) => el("i", { class: "l" + v })), "4+")));
-  drawHeat();
+  drawTv(); drawHeat();
   const rv = review(); $("review-n").textContent = rv.moved.length + (rv.moved.length === 1 ? " project" : " projects") + " moved forward";
   $("all-pages").textContent = "All " + pages().length + " pages";
   $("sh-link").hidden = !shared; if (shared) $("sh-link").replaceChildren("Shared assets: " + shared.items.length, drafted() ? el("span", { class: "sy warn" }, shared.items.filter((a) => a.draft?.to?.every((t) => t.u)).length + " in review") : el("span", { class: "sy bad" }, shared.items.filter(differs).length + " differ"));
@@ -243,6 +243,94 @@ function drawHeat() {
   $("hm").replaceChildren(el("div", { class: "hr hm-m", "aria-hidden": "true" }, el("span", {}), el("span", { class: "hc" }, months)), ...(everyRow ? ps : ps.slice(0, few)).map(heatRow));
   $("hm-more").hidden = ps.length <= few; $("hm-more").textContent = everyRow ? "Show less" : "Show " + (ps.length - few) + " more";
 }
+// ---- the picture on Today: dial, timeline, blocks or heat map ----
+const TV = [["dial", "Dial", '<path d="M8 2.2a5.8 5.8 0 1 1-5.8 5.8M8 5.2A2.8 2.8 0 1 1 5.2 8"/>'], ["timeline", "Timeline", '<path d="M2 4h5M4.5 8h6M2 12h3.5M11.5 2v12"/>'], ["blocks", "Blocks", '<path d="M2.5 2.5h6v6h-6zM10.5 2.5h3v6h-3zM2.5 10.5h3v3h-3zM7.5 10.5h6v3h-6z"/>'], ["heat", "Heat map", '<path d="M3 3h2v2H3zM7 3h2v2H7zM11 3h2v2h-2zM3 7h2v2H3zM7 7h2v2H7zM11 7h2v2h-2zM3 11h2v2H3zM7 11h2v2H7zM11 11h2v2h-2z"/>']];
+let tvWas = ""; try { tvWas = localStorage.getItem("today-view") || ""; } catch {}
+const tv = () => { const v = mark("view").today || tvWas; return TV.some((x) => x[0] === v) ? v : "dial"; };
+const setTv = (v) => { tvWas = v; try { localStorage.setItem("today-view", v); } catch {} ringOn = ""; return save("view", () => ({ today: v })); };
+let ringOn = "", tvDay = -1;
+const sv = (tag, at_, ...kids) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(at_ || {})) { if (v == null || v === false) continue; if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); } n.append(...kids.flat().filter((x) => x != null && x !== false)); return n; };
+const nowDay = () => -Math.round((day(data.weekZero) - today()) / DAY);
+const lately = (p) => { const n = nowDay(); return p.days.filter((d) => d > n - 84 && d <= n).length; };
+const brief_ = (p, max = 24) => { let t = p.name.replace(/ \(.*/, "").replace(/:.*/, "").replace(/ and .*/, ""); while (t.length > max && t.includes(" ")) t = t.replace(/ \S+$/, ""); return t; };
+const inView = () => shown().filter((p) => p.days.length && (!only || p.world === only));
+const leaders = (n) => inView().sort((a, b) => lately(b) - lately(a) || b.last.localeCompare(a.last)).slice(0, n).sort((a, b) => b.last.localeCompare(a.last) || lately(b) - lately(a));
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+function dial(W) {
+  const big = W > 440, w = Math.min(W, 520), R = (w - 38) / 2, cx = R + 10, cy = R + 26, ps = leaders(big ? 8 : 6), pit = Math.min(big ? 23 : 21, (R - 47) / Math.max(ps.length, 5)), th = pit * .76, S = 270, D = 26 * 7, now = nowDay();
+  const at_ = (q, a) => [cx + q * Math.sin(a * Math.PI / 180), cy - q * Math.cos(a * Math.PI / 180)].map((v) => v.toFixed(2)).join(" ");
+  const arc = (a, b, p, q, big_) => `M${at_(b, p)}A${b} ${b} 0 ${big_ ? 1 : 0} 1 ${at_(b, q)}L${at_(a, q)}A${a} ${a} 0 ${big_ ? 1 : 0} 0 ${at_(a, p)}z`;
+  const rings = ps.map((p, i) => {
+    const b = R - i * pit, a = b - th, wk = weeks(p), on = ringOn === p.id, tap = () => { ringOn = on ? "" : p.id; draw(); $("r-" + p.id)?.focus({ preventScroll: true }); };
+    return sv("g", { class: "ring " + p.world + (ringOn && !on ? " dim" : ""), id: "r-" + p.id, tabindex: 0, role: "button", "aria-pressed": String(on), "aria-label": p.name + ", " + plural(lately(p), "day") + " in 12 weeks", onclick: tap, onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } } },
+      sv("path", { class: "hit", d: arc(b - pit + 1, b + 1, 0, S, true) }), sv("rect", { class: "hit", x: 0, y: cy - b - 1, width: cx, height: pit }),
+      wk.map((v, k) => sv("path", { class: "c" + Math.min(4, Math.ceil(v / 1.5)), d: arc(a, b, k * S / 26 + 34 / b, (k + 1) * S / 26 - 34 / b) })),
+      sv("text", { x: cx - 9, y: cy - (a + b) / 2 + 4.8, "text-anchor": "end" }, brief_(p, Math.floor((cx - 6) / 6.7))));
+  });
+  const marks_ = [];
+  for (let k = 0; k < D; k++) { const m = at(k).getDate() === 1, a = k / D * S; if (m) marks_.push(sv("path", { class: "mt", d: `M${at_(R + 4, a)}L${at_(R + 10, a)}` }), sv("text", { class: "ml", x: at_(R + 21, a).split(" ")[0], y: +at_(R + 18, a).split(" ")[1] + 4, "text-anchor": "middle" }, fmt(at(k), { month: "short" }))); else if (k % 7 === 0) marks_.push(sv("path", { class: "mw", d: `M${at_(R + 4, a)}L${at_(R + 7, a)}` })); }
+  const a = Math.min(S, (now + .5) / D * S), one = by[ringOn], need = queue().length, big_ = one ? [lately(one), lately(one) === 1 ? "day" : "days"] : need ? [need, need === 1 ? "needs you" : "need you"] : [inView().length, "projects"];
+  return sv("svg", { viewBox: `0 0 ${w} ${2 * R + 56}`, width: w, height: 2 * R + 56, class: "dial" }, marks_, rings,
+    sv("path", { class: "hand", d: `M${at_(R + 7, a)}L${at_(R - ps.length * pit + 3, a)}` }), sv("circle", { class: "tip", cx: at_(R + 7, a).split(" ")[0], cy: at_(R + 7, a).split(" ")[1], r: 4 }),
+    sv("text", { class: "num", x: cx, y: cy + 9, "text-anchor": "middle" }, String(big_[0])), sv("text", { class: "cap", x: cx, y: cy + 27, "text-anchor": "middle" }, big_[1]));
+}
+function timeline_(W) {
+  const big = W > 700, L = big ? 230 : 0, now = nowDay(), A = now - (big ? 84 : 48), B = now + (big ? 38 : 28), u = (W - L) / (B - A), X = (d) => L + (d - A) * u, all_ = inView().sort((a, b) => b.last.localeCompare(a.last) || lately(b) - lately(a)), ps = all_.filter((p) => everyRow || p.days.some((d) => d >= A)).slice(0, everyRow ? 99 : big ? 10 : 7);
+  const wv = big ? 128 : 104, row = big ? 46 : 52, top = 24, y0 = top + wv + 24, H = y0 + ps.length * row, mid = top + wv / 2, k = [], days = Array.from({ length: now + 1 }, () => []);
+  inView().forEach((p) => p.days.forEach((d) => days[d]?.push(p)));
+  const O = live().map((w) => w.id), out_ = [];
+  for (let d = A; d < B; d++) { const t = at(d); if (t.getDate() === 1 && X(d) < W - 24) k.push(sv("text", { class: "ml", x: X(d), y: 12 }, fmt(t, { month: "short" }))); }
+  for (let d = Math.max(A, 0); d < B; d++) {
+    const l = [...(days[d] || [])].sort((a, b) => O.indexOf(a.world) - O.indexOf(b.world)), n = l.length;
+    if (!n) { k.push(sv("rect", { class: d > now ? "z off" : "z", x: X(d) + u * .2, y: mid - 1, width: u * .6, height: 2 })); continue; }
+    const hh = Math.min(wv, 16 + n * 17); l.forEach((p, i) => k.push(sv("rect", { class: "b " + p.world, x: X(d) + u * .14, y: mid - hh / 2 + i * hh / n, width: u * .72, height: hh / n - (n > 1 ? 1 : 0), rx: Math.min(1.5, u * .3) })));
+  }
+  const pick = (e) => { const b = e.currentTarget.ownerSVGElement.getBoundingClientRect(), d = Math.floor((e.clientX - b.left - L) / u + A); let best = -1; for (let i = Math.max(0, d - 3); i <= Math.min(now, d + 3); i++) if (days[i].length && (best < 0 || Math.abs(i - d) < Math.abs(best - d))) best = i; tvDay = best; draw(); };
+  k.push(sv("rect", { class: "hit", x: L, y: top - 6, width: W - L, height: wv + 12, onclick: pick }));
+  if (tvDay >= A && days[tvDay]?.length) k.push(sv("path", { class: "sel", d: `M${X(tvDay)} ${mid + wv / 2 + 5}h${u}` }));
+  const rows = ps.map((p, i) => {
+    const y = y0 + i * row, cy = big ? y + 10 : y + 21, ch = big ? 26 : 22, c = cy + ch / 2, ds = p.days.filter((d) => d >= A && d <= now), g = [];
+    ds.forEach((d) => { const t = g[g.length - 1]; if (t && d - t[1] <= 3) t[1] = d; else g.push([d, d]); });
+    const due = dates([p]).map((e) => [until(e.on) + now, e]).filter((e) => e[0] > now && e[0] < B), end = due[due.length - 1];
+    return sv("a", { href: "#" + p.id, class: "tr " + p.world, "aria-label": p.name + ", last worked " + ago(p.last).toLowerCase() + (due[0] ? ", " + due[0][1].t + " " + short(due[0][1].on) : "") }, sv("rect", { class: "hit", x: 0, y, width: W, height: row }),
+      big && sv("path", { class: "ln", d: `M0 ${y + row - .5}H${W}` }), sv("text", { class: "nm", x: 0, y: big ? y + 28 : y + 14 }, brief_(p, big ? 30 : Math.floor(X(now) / 7.3))),
+      g.map(([a, b]) => sv("rect", { class: "clip", x: X(a), y: cy, width: (b - a + 1) * u, height: ch, rx: 3 })), ds.map((d) => sv("rect", { class: "b", x: X(d) + .5, y: cy, width: u - 1, height: ch, rx: 1.5 })),
+      end && sv("path", { class: "dash", d: `M${X(now + 1) + 4} ${c}H${X(end[0]) + u / 2 - 8}` }), due.map(([d]) => sv("path", { class: "dia", d: `M${X(d) + u / 2 - 6} ${c}l6 -6l6 6l-6 6z` })),
+      end && sv("text", { class: "dl", x: X(end[0]) < W - 68 ? X(end[0]) + u / 2 + 12 : Math.min(W, X(end[0]) + u / 2 + 18), y: X(end[0]) < W - 68 ? c + 4.5 : cy - 6, "text-anchor": X(end[0]) < W - 68 ? "start" : "end" }, short(end[1].on)));
+  });
+  const x = X(now + 1) + 1;
+  return el("div", {}, sv("svg", { viewBox: `0 0 ${W} ${H + 4}`, width: W, height: H + 4, class: "tl_" }, k, sv("path", { class: "ln", d: `M0 ${y0 - 9}H${W}` }), rows, sv("path", { class: "hand", d: `M${x} 20V${H}` }), sv("path", { class: "tip", d: `M${x - 5} 14h10v5l-5 5l-5 -5z` })),
+    all_.length > ps.length || everyRow ? el("button", { type: "button", class: "less", onclick: () => { everyRow = !everyRow; draw(); } }, everyRow ? "Show less" : "Show " + (all_.length - ps.length) + " more") : null);
+}
+function squares(v, W, H, G = 4) { // squarified: each row stops when its blocks would get thinner
+  const out_ = []; let x = 0, y = 0, w = W + G, h = H + G;
+  while (v.length) {
+    const k = w * h / v.reduce((a, b) => a + b[0], 0), side = Math.min(w, h); let line = [], best = 1e9;
+    while (v.length) { const t = [...line, v[0]], l = t.reduce((a, b) => a + b[0], 0) * k / side, worst = Math.max(...t.map(([a]) => { const z = a * k / l; return Math.max(l / z, z / l); })); if (worst > best) break; best = worst; line = t; v = v.slice(1); }
+    const l = line.reduce((a, b) => a + b[0], 0) * k / side; let o = 0;
+    for (const [a, p] of line) { const z = a * k / l; out_.push(w >= h ? [p, x, y + o, l - G, z - G] : [p, x + o, y, z - G, l - G]); o += z; }
+    if (w >= h) { x += l; w -= l; } else { y += l; h -= l; }
+  }
+  return out_;
+}
+function blocks_(W) {
+  const H = W > 460 ? 500 : Math.round(W * 1.3), ps = inView().filter(lately).sort((a, b) => lately(b) - lately(a) || b.last.localeCompare(a.last)).slice(0, W > 700 ? 12 : 8), now = nowDay();
+  return el("div", { class: "bk", style: `height:${H}px` }, squares(ps.map((p) => [lately(p), p]), W, H).map(([p, x, y, w, h]) => { const n = weeksOf(p, now), t = brief_(p), z = Math.min(26, Math.max(14, w / 7.6), (w - 20) / (Math.max(...t.split(/[ -]/).map((q) => q.length)) * .56));
+    return el("a", { href: "#" + p.id, class: "bl " + p.world, style: `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`, "aria-label": p.name + ", " + plural(lately(p), "day") + " in 12 weeks" }, el("b", { style: `font-size:${z.toFixed(1)}px` }, t), h > 84 && w > 84 && el("span", { "aria-hidden": "true" }, n.map((v) => el("i", { style: "height:" + Math.max(6, v / 7 * 100) + "%", class: v ? "" : "no" })))); }));
+}
+const weeksOf = (p, now) => Array.from({ length: 12 }, (_, k) => p.days.filter((d) => d > now - 84 + 7 * k && d <= now - 77 + 7 * k).length);
+function drawTv() {
+  const v = tv();
+  $("tv-pick").replaceChildren(...TV.map(([k, t]) => el("button", { type: "button", "aria-pressed": String(k === v), onclick: () => setTv(k) }, t)));
+  if (v === "heat" || view !== "today") return;
+  const W = Math.floor($("tv-art").clientWidth) || 350; $("tv-art").replaceChildren(v === "dial" ? dial(W) : v === "timeline" ? timeline_(W) : blocks_(W));
+  const p = by[ringOn], l = v === "timeline" && tvDay >= 0 ? inView().filter((q) => q.days.includes(tvDay)) : [];
+  $("tv-one").replaceChildren(...(v === "dial" ? [p && !hidden(p) ? el("a", { class: "pickd " + p.world, href: "#" + p.id }, logo(p), el("span", {}, el("b", {}, p.name), el("small", {}, "Last worked " + ago(p.last).toLowerCase())), icon('<path d="m6 3 5 5-5 5"/>')) : el("p", {}, "Tap a ring to see its project")]
+    : l.length ? [el("div", { class: "dayl" }, el("b", {}, fmt(at(tvDay), { weekday: "short", month: "short", day: "numeric" })), ...l.map((q) => el("a", { class: q.world, href: "#" + q.id }, sq(), brief_(q, 30))))] : []));
+  const n = live().map((w) => [w, shown().filter((q) => q.world === w.id).reduce((a, q) => a + lately(q), 0)]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]), sum = n.reduce((a, x) => a + x[1], 0) || 1;
+  $("tv-mix").replaceChildren(el("div", { class: "sb", "aria-hidden": "true" }, n.map(([w, k]) => el("i", { class: w.id + (only && only !== w.id ? " dim" : ""), style: "flex:" + k }))),
+    ...n.map(([w, k]) => el("button", { type: "button", class: w.id + (only && only !== w.id ? " dim" : ""), id: "tm-" + w.id, "aria-pressed": String(only === w.id), onclick: () => { only = only === w.id ? "" : w.id; ringOn = ""; tvDay = -1; draw(); } }, el("b", {}, Math.round(100 * k / sum) + "%"), el("span", {}, w.name))));
+}
 const live = () => data.worlds.filter((w) => shown().some((p) => p.world === w.id));
 function drawProjects() {
   const q = $("f-q").value.trim().toLowerCase().split(/\s+/).filter(Boolean), g = $("f-group").value, n = count(topic), hit = (p) => q.every((x) => words(p).includes(x));
@@ -288,13 +376,67 @@ const made = (x) => x.l.up || x.p.last || "";
 function pageCard({ p, l, who }) { // a picture of the page, or its project's logo where there is none
   const open_ = who === "public", say = open_ ? "Anyone can open it" : l.access === "signin" ? "Needs a sign-in" : "Only you can open it";
   const pic = el("span", { class: "pic" }, l.img && /^thumb\/[\w-]+\.jpg$/.test(l.img) ? el("img", { src: l.img, alt: "", loading: "lazy", width: 480, height: 300, onerror: (e) => e.target.replaceWith(logo(p)) }) : logo(p), el("i", { class: open_ ? "open" : "" }, icon(open_ ? ICON.site : ICON.lock)));
-  return out({ class: "pc " + p.world, "aria-label": l.t + ", " + p.name + ", " + kindOf(l) + ". " + say }, l.u, pic, el("b", {}, l.t), p.name !== l.t && el("small", {}, p.name.replace(/ \(.*/, "")), el("small", {}, l.off ? "Doesn't load right now" : (l.k === "site" ? kindOf(l) : FORM[l.f] || "Page") + (made({ p, l }) ? " · " + short(made({ p, l })) : "")));
+  return el("div", { class: "pcw" }, out({ class: "pc " + p.world, "aria-label": l.t + ", " + p.name + ", " + kindOf(l) + ". " + say }, l.u, pic, el("b", {}, l.t), p.name !== l.t && el("small", {}, p.name.replace(/ \(.*/, "")), el("small", {}, l.off ? "Doesn't load right now" : (l.k === "site" ? kindOf(l) : FORM[l.f] || "Page") + (made({ p, l }) ? " · " + short(made({ p, l })) : ""))), el("button", { type: "button", class: "cp", "aria-label": "Copy the link to " + l.t, onclick: () => copyLinks([{ p, l, who }]) }, icon(COPY)));
+}
+// ---- the picture on Pages: who has how many ----
+let pgProj = "", pvAll = false;
+const COPY = '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M3.5 10.5h-1v-8h8v1"/>';
+function copyLinks(xs) {
+  const shut = xs.filter((x) => x.who !== "public").length, one = xs.length === 1;
+  navigator.clipboard.writeText(one ? xs[0].l.u : xs.map((x) => x.l.t + "\n" + x.l.u).join("\n\n")).then(() => toast((one ? "Link copied" : xs.length + " links copied") + (!shut ? ". Anyone can open " + (one ? "it." : "them.") : one ? ". Only you can open it until you share it." : shut === xs.length ? ". Only you can open them until you share them." : ". " + shut + " open only for you until you share them.")), () => toast("That didn't copy. Press and hold the page's picture to copy its link."));
+}
+const pgPick = (id) => { pgProj = pgProj === id ? "" : id; drawPages(); };
+const pressable = (id, cls, on, label) => ({ class: cls + (pgProj && !on ? " dim" : ""), tabindex: 0, role: "button", "aria-pressed": String(on), "aria-label": label, "data-p": id, onclick: () => pgPick(id), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pgPick(id); $("pv-art").querySelector(`[data-p="${id}"]`)?.focus({ preventScroll: true }); } } });
+function byProject(xs) { const m = new Map(); xs.forEach((x) => { if (!m.has(x.p.id)) m.set(x.p.id, { p: x.p, xs: [] }); m.get(x.p.id).xs.push(x); }); m.forEach((g) => g.xs.sort((a, b) => (b.who === "public") - (a.who === "public"))); return [...m.values()].sort((a, b) => b.xs.length - a.xs.length || made(b.xs[0]).localeCompare(made(a.xs[0]))); }
+const tell = (g) => g.p.name + ", " + plural(g.xs.length, "page") + ", " + g.xs.filter((x) => x.who === "public").length + " public";
+function pageDial(W, gs) {
+  const w = Math.min(W, 440), R = w / 2 - 8, th = Math.min(54, R * .3), cx = w / 2, cy = R + 8, tot = {}, N = gs.reduce((a, g) => a + g.xs.length, 0);
+  gs.forEach((g) => { tot[g.p.world] = (tot[g.p.world] || 0) + g.xs.length; });
+  const lv = new Set(live().map((w) => w.id)), ws = Object.keys(tot).sort((a, b) => lv.has(b) - lv.has(a) || tot[b] - tot[a]), many = ws.length > 1, u = 360 / (N + gs.length * .45 + (many ? ws.length * 1.1 : 0)), pt = (q, a) => (cx + q * Math.sin(a * Math.PI / 180)).toFixed(2) + " " + (cy - q * Math.cos(a * Math.PI / 180)).toFixed(2);
+  const arc = (a, b, p, q) => { q = Math.min(q, p + 359.9); const f = q - p > 180 ? 1 : 0; return `M${pt(b, p)}A${b} ${b} 0 ${f} 1 ${pt(b, q)}L${pt(a, q)}A${a} ${a} 0 ${f} 0 ${pt(a, p)}z`; };
+  let a = 0; const parts = [];
+  for (const id of ws) { const from = a;
+    for (const g of gs.filter((g) => g.p.world === id)) { const p0 = a; const cells = g.xs.map((x) => { const d = arc(R - th, R, a + .25, a + u - .25); a += u; return sv("path", { class: x.who === "public" ? "" : "shut", d }); });
+      parts.push(sv("g", pressable(g.p.id, "ring " + id, pgProj === g.p.id, tell(g)), cells, sv("path", { class: "hit", d: arc(R - th - 4, R + 6, p0, Math.max(a, p0 + .5)) }))); a += u * .45; }
+    parts.push(sv("path", { class: "tw " + id, d: arc(R - th - 13, R - th - 8, from + .25, a - u * .45 - .25) })); if (many) a += u * 1.1; }
+  const one = gs.find((g) => g.p.id === pgProj);
+  return sv("svg", { viewBox: `0 0 ${w} ${2 * R + 16}`, width: w, height: 2 * R + 16, class: "dial" }, parts, sv("text", { class: "num", x: cx, y: cy + 8, "text-anchor": "middle" }, String(one ? one.xs.length : N)), sv("text", { class: "cap", x: cx, y: cy + 29, "text-anchor": "middle" }, one ? Math.max(1, Math.round(100 * one.xs.length / N)) + "% of all" : "pages"));
+}
+function pageTimeline(W, gs) {
+  const big = W > 700, L = big ? 250 : 0, end = W - 34, now = nowDay(), A = now - (big ? 180 : 118), u = (end - L - 14) / (now - A), X = (d) => L + (d - A) * u, dayOf = (x) => now + until(made(x));
+  const all_ = gs, ps = pvAll ? all_ : all_.slice(0, big ? 10 : 8), row = big ? 44 : 52, top = 26, H = top + ps.length * row, k = [];
+  for (let d = A; d <= now; d++) { const t = at(d); if (t.getDate() === 1) k.push(sv("path", { class: "ln", d: `M${X(d)} ${top - 6}V${H}` }), sv("text", { class: "ml", x: X(d), y: 12, "text-anchor": X(d) < L + 12 ? "start" : "middle" }, fmt(t, { month: "short" }))); }
+  const rows = ps.map((g, i) => {
+    const y = top + i * row, cy = big ? y + 11 : y + 22, m = {}; g.xs.forEach((x) => { const d = Math.max(A, dayOf(x)), near = Object.keys(m).find((k) => Math.abs(k - d) * u < 24); (m[near ?? d] ||= []).push(x); });
+    return sv("g", pressable(g.p.id, "tr ring " + g.p.world, pgProj === g.p.id, tell(g)), sv("rect", { class: "hit", x: 0, y, width: W, height: row }), sv("text", { class: "nm", x: 0, y: big ? y + 27 : y + 15 }, brief_(g.p, 30)),
+      Object.entries(m).flatMap(([d, xs]) => { const wide_ = xs.length > 1 ? 20 : 8, x = Math.min(end - 14, X(+d) - wide_ / 2 + 4); return [sv("rect", { class: xs.some((x) => x.who === "public") ? "b" : "b shut", x, y: cy, width: wide_, height: 22, rx: 3 }), xs.length > 1 && sv("text", { class: "in_", x: x + wide_ / 2, y: cy + 15.5, "text-anchor": "middle" }, String(xs.length))]; }),
+      sv("text", { class: "ct", x: W, y: cy + 16, "text-anchor": "end" }, String(g.xs.length)));
+  });
+  return el("div", {}, sv("svg", { viewBox: `0 0 ${W} ${H + 4}`, width: W, height: H + 4, class: "tl_" }, k, rows), pvMore(all_.length - ps.length));
+}
+const pvMore = (n) => n > 0 || pvAll ? el("button", { type: "button", class: "less", onclick: () => { pvAll = !pvAll; drawPages(); } }, pvAll ? "Show less" : "Show " + n + " more") : null;
+function pageBlocks(W, gs) {
+  const H = W > 460 ? 440 : Math.round(W * 1.15), top = gs.slice(0, W > 700 ? 16 : 9), rest = gs.slice(top.length), n = rest.reduce((a, g) => a + g.xs.length, 0), v = top.map((g) => [g.xs.length, g]); if (n) v.push([Math.min(n, 9), null]);
+  v.sort((a, b) => b[0] - a[0]);
+  return el("div", { class: "bk", style: `height:${H}px` }, squares(v, W, H).map(([g, x, y, w, h]) => { const t = g ? brief_(g.p) : rest.length + " more projects", z = Math.min(24, Math.max(13.5, w / 7.6), (w - 20) / (Math.max(...t.split(/[ -]/).map((q) => q.length)) * .62)), on = g && pgProj === g.p.id, tall = h > 24 + 34 + z * 1.04 * Math.ceil(t.length * z * .6 / (w - 18));
+    return el("button", { type: "button", class: "bl " + (g ? g.p.world : "rest") + (pgProj && !on ? " dim" : ""), style: `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`, "aria-pressed": g && String(on), "aria-label": g ? tell(g) : t + ", " + plural(n, "page"), onclick: () => { if (g) pgPick(g.p.id); else { pgProj = ""; drawPages(); $("pg-list").scrollIntoView({ block: "start" }); } } }, el("b", { style: `font-size:${z.toFixed(1)}px` }, t, g && !tall ? " " + g.xs.length : ""), g && tall && el("em", {}, String(g.xs.length))); }));
+}
+function drawPv(xs) {
+  const v = tv(), gs = byProject(xs), W = Math.floor($("pv-art").clientWidth) || 342; if (pgProj && !gs.some((g) => g.p.id === pgProj)) pgProj = "";
+  $("pv").hidden = v === "heat" || !xs.length; const one = gs.find((g) => g.p.id === pgProj), shut = one && one.xs.filter((x) => x.who !== "public").length;
+  $("pv-one").replaceChildren(...(one ? [el("div", { class: "pvb " + one.p.world }, el("a", { href: "#" + one.p.id }, logo(one.p), el("span", {}, el("b", {}, one.p.name), el("small", {}, plural(one.xs.length, "page") + ", " + (shut ? shut === one.xs.length ? "only you can open " + (shut === 1 ? "it" : "them") : shut + " only for you" : "open to anyone")))), el("div", {}, el("button", { type: "button", class: "btn", onclick: () => copyLinks(one.xs) }, icon(COPY), one.xs.length === 1 ? "Copy link" : "Copy all links"), el("button", { type: "button", class: "btn", onclick: () => pgPick(one.p.id) }, "All projects")))] : []));
+  if (v === "heat" || view !== "pages" || !xs.length) return;
+  $("pv-art").replaceChildren(v === "dial" ? pageDial(W, gs) : v === "timeline" ? pageTimeline(W, gs) : pageBlocks(W, gs));
+  $("pv-key").textContent = v === "blocks" ? "Tap a project to see and share its pages" : "Solid: anyone can open it. Faded: only you.";
+  const seen_ = one, max = gs[0].xs.length, few = pvAll ? gs : gs.slice(0, 5);
+  $("pv-rank").replaceChildren(...(v === "dial" && !seen_ ? [...few.map((g) => { const open_ = g.xs.filter((x) => x.who === "public").length; return el("button", { type: "button", class: "rk " + g.p.world + (pgProj && pgProj !== g.p.id ? " dim" : ""), "aria-pressed": String(pgProj === g.p.id), "aria-label": tell(g), onclick: () => pgPick(g.p.id) }, el("span", {}, brief_(g.p, 22)), el("i", { "aria-hidden": "true" }, el("u", { style: `width:${100 * open_ / max}%` }), el("u", { class: "shut", style: `width:${100 * (g.xs.length - open_) / max}%` })), el("b", {}, String(g.xs.length))); }), pvMore(gs.length - few.length)].filter(Boolean) : []));
 }
 function drawPages() {
   const every = pages(), q = $("pg-q").value.trim().toLowerCase().split(/\s+/).filter(Boolean), hit = (x) => q.every((w) => (x.l.t + " " + x.p.name + " " + x.p.type + " " + kindOf(x.l)).toLowerCase().includes(w));
   $("pg-n").replaceChildren(...PUB.map(([v, t]) => el("button", { type: "button", id: "pw-" + (v || "all"), "aria-pressed": String(pgWho === v), onclick: () => { pgWho = v; draw(); } }, el("b", {}, String(every.filter((x) => !v || x.who === v).length)), t)));
   $("pg-kind").replaceChildren(...KINDS.map(([v, t]) => el("button", { type: "button", id: "pk-" + (v || "all"), "aria-pressed": String(pgKind === v), onclick: () => { pgKind = v; draw(); } }, t)));
-  const list = every.filter((x) => (!pgWho || x.who === pgWho) && (!pgKind || x.kind === pgKind) && hit(x)).sort((a, b) => KINDS.findIndex((k) => k[0] === a.kind) - KINDS.findIndex((k) => k[0] === b.kind)), seen = new Set(live().map((w) => w.id));
+  drawPv(every.filter((x) => (!pgWho || x.who === pgWho) && (!pgKind || x.kind === pgKind) && hit(x)));
+  const list = every.filter((x) => (!pgWho || x.who === pgWho) && (!pgKind || x.kind === pgKind) && hit(x) && (!pgProj || x.p.id === pgProj)).sort((a, b) => KINDS.findIndex((k) => k[0] === a.kind) - KINDS.findIndex((k) => k[0] === b.kind)), seen = new Set(live().map((w) => w.id));
   const order = [...data.worlds].sort((a, b) => seen.has(b.id) - seen.has(a.id));
   const groups = order.map((w) => [w, list.filter((x) => x.p.world === w.id).sort((a, b) => !!a.l.off - !!b.l.off || made(b).localeCompare(made(a)))]).filter((g) => g[1].length), few = q.length || groups.length === 1 ? 999 : 6;
   $("pg-list").replaceChildren(...groups.map(([w, l]) => el("section", { class: "grp " + w.id }, el("div", { class: "ph" }, el("h2", {}, sq(), w.name, el("span", {}, String(l.length)))),
@@ -527,13 +669,14 @@ function infoSheet() {
   const old = data.closeable.filter((c) => c.p.some((i) => !hidden(by[i]))), n = old.reduce((s, c) => s + c.tasks.length, 0);
   openSheet("info", head("", "Checked " + new Date(data.lastChecked).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), "Settings"), el("div", { class: "bd" },
     el("h3", { style: "margin-top:0" }, "Appearance"), el("div", { class: "seg", role: "group", "aria-label": "Appearance" }, [["", "Dark"], ["light", "Light"], ["auto", "Match phone"]].map(([v, t]) => el("button", { type: "button", "data-pick": v, onclick: () => setMode(v) }, t))),
+    el("h3", {}, "Today and Pages view"), el("div", { class: "tvs", role: "group", "aria-label": "Today and Pages view" }, TV.map(([k, t, d]) => el("button", { type: "button", id: "tv-" + k, "aria-pressed": String(k === tv()), onclick: (e) => { const g = e.currentTarget.parentNode; setTv(k); [...g.children].forEach((b) => b.setAttribute("aria-pressed", String(b.id === "tv-" + k))); } }, icon(d), t))),
     el("h3", {}, "Projects"), el("div", { class: "box" }, el("button", { type: "button", class: "plus", onclick: pickSheet }, data.projects.filter(hidden).length + " hidden. Choose projects")),
     el("h3", {}, "Clean up"), el("p", {}, n ? n + " tasks look finished. You can close them in each channel's Tasks list." : "No finished tasks are left to close."),
     old.map((c, i) => el("details", { style: i ? "margin-top:0" : "" }, el("summary", {}, c.channel + " (" + c.tasks.length + ")"), el("ul", { class: "txt" }, c.tasks.map((t) => el("li", {}, t))), safe(c.u) && el("div", { class: "go", style: "margin:12px 0" }, out({ class: "btn" }, c.u, "Open channel")))),
     el("h3", {}, "About this page"),
     el("details", { style: "margin-top:6px" }, el("summary", {}, "How to read it"), el("ul", { class: "txt" },
       ORDER.slice(0, 4).map((m, i) => el("li", {}, MOODS[m] + ": " + ["only you can take the next step.", "work was seen in the " + data.activeDays + " days before the last check.", "nothing seen since its last date.", "delivered, or its date has passed."][i])),
-      el("li", {}, "Each square on Today is one day. Its color and shape are the topic with the most projects that day, and a brighter shape means more projects. Tap a day to see them."), el("li", {}, "A lock marks a private repo, which opens only when you're signed in to GitHub."), el("li", {}, "Activity counts days with a GitHub commit or a project's latest page update. Automatic updates are left out."),
+      el("li", {}, "Dial: each ring is a project and each piece is a week, brighter when you worked more days. The white hand is today."), el("li", {}, "Timeline: work is on the left of the white line, and due dates are on the right. Tap the top bars to see one day."), el("li", {}, "Blocks: the bigger the block, the more days you worked on it in 12 weeks."), el("li", {}, "On Pages, the same views show how many pages each project has. Tap a project to see its pages and copy their links."), el("li", {}, "Heat map: each square is one day, in the color and shape of its busiest topic."), el("li", {}, "A lock marks a private repo, which opens only when you're signed in to GitHub."), el("li", {}, "Activity counts days with a GitHub commit or a project's latest page update. Automatic updates are left out."),
       el("li", {}, "Your steps, ticks, pins, priorities, target dates, notes, hidden projects and light or dark choice are saved here. They don't change your repos, channels or tasks."), el("li", {}, "Dates, activity and new repos come from GitHub when Claude checks. Summaries and next steps are from " + short(data.textChecked) + "."), el("li", {}, "On a keyboard, press N for a new step and / to search."))),
     el("details", {}, el("summary", {}, "What may be missing"), el("p", {}, "Read from " + data.read + "."), el("ul", { class: "txt", style: "margin-top:10px" }, data.gaps.map((g) => el("li", {}, g))))));
   paint();
@@ -542,7 +685,7 @@ function infoSheet() {
 function drawMenu() { // everything that isn't on the first two screens
   const go_ = (t, n, h) => typeof h === "string" ? el("a", { href: "#" + h }, t, el("span", {}, n)) : el("button", { type: "button", onclick: h }, t, el("span", {}, n)), rv = review();
   $("menu").replaceChildren(go_("Coming up", dates().length ? "Next " + short(dates()[0].on) : "", "timeline"), go_("Weekly review", rv.moved.length + " moved", reviewSheet), go_("Breakdown", "", "breakdown"), go_("Shared", shared ? String(shared.items.length) : "", "shared"),
-    go_("Choose projects", data.projects.filter(hidden).length + " hidden", pickSheet), go_("Settings", "", infoSheet));
+    go_("Choose projects", data.projects.filter(hidden).length + " hidden", pickSheet), go_("View", TV.find((x) => x[0] === tv())[1], infoSheet), go_("Settings", "", infoSheet));
 }
 
 // ---- moving around ----
@@ -562,6 +705,7 @@ function show() {
   draw();
 }
 function frame() {
+  document.documentElement.dataset.today = tv();
   const w = data.worlds.find((x) => x.id === topic);
   $("h").textContent = w ? w.name : { today: "Today", menu: "More", projects: "Projects", pages: "Pages", shared: "Shared", timeline: "Timeline", breakdown: "Breakdown" }[view];
   const n = shown().filter((p) => !w || p.world === w.id).length;
@@ -604,7 +748,8 @@ function start(was) {
   $("more").addEventListener("click", () => { all = !all; draw(); });
   $("f-q").addEventListener("input", drawProjects); $("f-group").addEventListener("change", drawProjects); $("f-status").addEventListener("change", () => { status = $("f-status").value; drawProjects(); });
   $("f-clear").addEventListener("click", () => { $("f-q").value = ""; status = ""; drawProjects(); });
-  $("pg-q").addEventListener("input", drawPages); $("pg-clear").addEventListener("click", () => { $("pg-q").value = ""; pgKind = pgWho = ""; drawPages(); });
+  $("pg-q").addEventListener("input", drawPages); $("pg-clear").addEventListener("click", () => { $("pg-q").value = ""; pgKind = pgWho = pgProj = ""; drawPages(); });
+  { let w = innerWidth, t; addEventListener("resize", () => { if (w === innerWidth) return; w = innerWidth; clearTimeout(t); t = setTimeout(() => ["today", "pages"].includes(view) && draw(), 80); }); }
   $("hm-more").addEventListener("click", () => { everyRow = !everyRow; drawHeat(); });
   $("sh-clear").addEventListener("click", () => { shState = shKind = shNode = ""; draw(); });
   let wideNow = innerWidth >= 900; addEventListener("resize", () => { if (wideNow !== innerWidth >= 900) { wideNow = !wideNow; if (view === "shared") draw(); } });
