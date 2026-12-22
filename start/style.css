@@ -641,6 +641,12 @@ textarea.sn{display:block;width:100%;min-height:168px!important;font-size:17px!i
 #tv-art .flow{pointer-events:none}#tv-art .flow rect{fill:#fff;opacity:.26;animation:flow 4.5s linear infinite}@keyframes flow{to{transform:translateX(var(--w))}}
 @media(prefers-reduced-motion:reduce){.eq i,#tv-art :is(.beat,.climb),.hc i.beat,.bl.meter i,.bl .dot_{animation:none}.eq i{transform:scaleY(.6)}.eq i:nth-child(2){transform:none}#tv-art :is(.orb,.rip,.flow){display:none}}
 
+/* ---- full names, calmer dial and timeline (clear.py) ---- */
+.ring .c0.alt:not(.hit){fill:color-mix(in srgb,var(--cell) 58%,var(--page))}#tv .rule{fill:none;stroke:var(--edge);stroke-width:1.5}#tv .way{fill:none}#tv .dial .ml{font-size:12.5px}
+#tv .td{font-size:12.5px;font-weight:600}#tv .ring .wsel{stroke:var(--ink);stroke-width:2;opacity:1}#tv .dial .num{font-size:40px}#tv .ring:focus:not(:focus-visible){outline:none}
+.rk{grid-template-columns:160px 1fr 26px}.rk span{white-space:normal;line-height:1.25;padding:4px 0}.tlw{display:grid;gap:14px}.tlw .seg{justify-self:start}#tv .rail{fill:var(--cell)}#tv .tl_ .sel{fill:var(--cell);stroke:none}#tv .tl_ .b.un{opacity:.5}#tv .tl_ .clip{opacity:.28}#tv .tl_ .ln{stroke:var(--line)}
+#tl-day{min-height:44px;border-bottom:1px solid var(--line);margin-top:-10px}#tl-day .dayl{padding:0 0 4px}#tv .tl_ .hand{opacity:.75}#tv .nick{stroke:var(--page);stroke-width:2}.bl.meter b{padding-right:15px}#tl-day .less{min-height:44px;padding:0}
+
 /* ---- starter (kit.py) ---- */
 #hi{padding:26px var(--g,24px) 0}#hi:has(.smp){padding-top:0}#hi h2{font-size:27px;line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:15em;text-wrap:balance}#hi>p{color:var(--soft);max-width:34em;margin:0 0 20px}#hi .go{margin:0}#hi .go .btn{min-height:46px}#hi .smp{display:flex;gap:12px;align-items:center;margin:0;font-size:14.5px}
 [data-empty] #v-today>:not(#hi):not(.in),[data-empty] #v-today .in>:not(#nt-sec){display:none!important}[data-empty] #v-today{display:block!important}
