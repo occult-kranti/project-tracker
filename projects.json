@@ -96,14 +96,14 @@
 "s": "",
 "links": [
 {
-"t": "Workbench",
+"t": "Astrologer's Workbench",
 "u": "https://occult-kranti.github.io/astrology-sim-ant/",
 "k": "site",
 "access": "public",
 "img": "thumb/astrology-sim-ant.jpg"
 },
 {
-"t": "Workbench, older version",
+"t": "Astrologer's Workbench, older version",
 "u": "https://occult-kranti.github.io/astrology-sim/",
 "k": "site",
 "access": "public",
@@ -185,6 +185,7 @@
 "u": "https://occult-kranti.github.io/channels-ET/dist/dataset-submission/",
 "k": "site",
 "access": "public",
+"f": "dash",
 "img": "thumb/channels-et.jpg"
 },
 {
@@ -218,10 +219,11 @@
 "s": "",
 "links": [
 {
-"t": "Dashboards",
+"t": "Channeling research dashboards",
 "u": "https://occult-kranti.github.io/bashar-index/dashboards/",
 "k": "site",
 "access": "public",
+"f": "dash",
 "img": "thumb/bashar-dash.jpg"
 },
 {
@@ -229,6 +231,13 @@
 "u": "https://github.com/occult-kranti/bashar-index",
 "k": "repo",
 "access": "public"
+},
+{
+"t": "The Bashar Index",
+"u": "https://occult-kranti.github.io/bashar-index/",
+"k": "site",
+"access": "public",
+"img": "thumb/x-bashar-index.jpg"
 }
 ],
 "days": [
@@ -291,7 +300,8 @@
 "t": "ANDOLAN",
 "u": "https://occult-kranti.github.io/ANDOLAN/",
 "k": "site",
-"access": "public"
+"access": "public",
+"f": "game"
 },
 {
 "t": "ANDOLAN",
@@ -328,6 +338,7 @@
 "u": "https://occult-kranti.github.io/fact-duel/",
 "k": "site",
 "access": "public",
+"f": "game",
 "img": "thumb/fact-duel.jpg"
 },
 {
@@ -361,10 +372,11 @@
 "s": "",
 "links": [
 {
-"t": "Quiz",
+"t": "Andhbhakt ya Deshbhakt",
 "u": "https://occult-kranti.github.io/andhbhakt-ya-deshbhakt/",
 "k": "site",
 "access": "public",
+"f": "game",
 "img": "thumb/andhbhakt.jpg"
 },
 {
@@ -460,7 +472,7 @@
 "s": "",
 "links": [
 {
-"t": "Workbench",
+"t": "Yang–Mills Workbench",
 "u": "https://occult-kranti.github.io/yang_mills_workbench/",
 "k": "site",
 "access": "public",

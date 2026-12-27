@@ -110,7 +110,7 @@ const complete = (id, k, on) => finish(id, k, on).then((ok) => ok && on && toast
 
 // ---- the two links every project shows: its repo and its live page ----
 const ICON = { repo: '<circle cx="4.5" cy="3.5" r="1.7"/><circle cx="4.5" cy="12.5" r="1.7"/><circle cx="11.5" cy="5.5" r="1.7"/><path d="M4.5 5.2v5.6M11.5 7.2c0 2.4-3.5 2.3-6 3.9"/>', lock: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>', page: '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6.3h12"/>', site: '<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2.3 2 2.3 10 0 12M8 2C5.7 4 5.7 12 8 14"/>' };
-const FORM = { dash: "Dashboard", page: "Page", doc: "Doc", slides: "Slides", design: "Design" };
+const FORM = { game: "Game", tool: "Tool", dash: "Dashboard", page: "Page", doc: "Doc", slides: "Slides", design: "Design" };
 const repoOf = (p) => p.links.find((l) => l.k === "repo" && safe(l.u));
 const homeOf = (p) => p.links.find((l) => l.k === "site" && !l.x && safe(l.u)) || p.links.find((l) => l.k === "page" && safe(l.u));
 const kindOf = (l) => l.k === "site" ? (/\.github\.io\//.test(l.u) ? "GitHub Pages" : "Website") : FORM[l.f] || "Page";
@@ -586,14 +586,20 @@ function drawBoard(ps) {
 }
 
 // ---- pages: everything that has its own address, hidden projects too ----
-const KINDS = [["", "All"], ["site", "Websites"], ["dash", "Dashboards"], ["page", "Pages"], ["doc", "Docs"]], PUB = [["", "Pages"], ["public", "Anyone can open"], ["private", "Private"]];
+const KINDS = [["", "All"], ["game", "Games"], ["dash", "Dashboards"], ["git", "GitHub Pages"], ["tool", "Tools"], ["claude", "Claude pages"], ["doc", "Docs"]], PUB = [["", "Pages"], ["public", "Anyone can open"], ["private", "Private"]];
 let pgKind = "", pgWho = ""; const pgAll = new Set();
-const pages = () => data.projects.flatMap((p) => p.links.filter((l) => (l.k === "site" || l.k === "page") && !l.x && safe(l.u)).map((l) => ({ p, l, kind: l.k === "site" ? "site" : l.f === "slides" || l.f === "design" ? "doc" : l.f || "page", who: l.access === "public" ? "public" : "private" })));
+let insideFile = null; const siteOpen = new Set(), IN = { g: "game", d: "dash", t: "tool" };
+const isGit = (l) => l.k === "site" && /^https:\/\/[\w-]+\.github\.io\//.test(l.u), siteKey = (u) => u.split("/").slice(0, 4).join("/").toLowerCase();
+const pages = () => [...data.projects.flatMap((p) => p.links.filter((l) => (l.k === "site" || l.k === "page") && !l.x && safe(l.u)).map((l) => ({ p, l, who: l.access === "public" ? "public" : "private" }))),
+  ...(insideFile || []).flatMap((g) => by[g.p] && safe(g.u) ? g.l.map(([u, t, k, img]) => ({ p: by[g.p], l: { t, u: g.u + u, k: "site", access: "public", f: IN[k], img }, who: "public", in: 1 })) : [])];
+const isKind = (x, v) => !v || (v === "git" ? isGit(x.l) : v === "claude" ? x.l.k === "page" : v === "doc" ? ["doc", "slides", "design"].includes(x.l.f) : x.l.f === v);
+const tagOf = (l) => FORM[l.f === "page" ? "" : l.f] || (l.k === "site" ? kindOf(l) : "Page");
 const made = (x) => x.l.up || x.p.last || "";
+const oneOf = (u) => { const m = /^(thumb\/in-[\w-]+\.jpg)#(\d+)\/(\d+)$/.exec(u || ""); return m && el("span", { class: "strip_", style: `background-image:url(${m[1]});background-size:100% ${m[3] * 100}%;background-position:0 ${m[3] > 1 ? m[2] / (m[3] - 1) * 100 : 0}%` }); }; // one picture out of a strip
 function pageCard({ p, l, who }) { // a picture of the page, or its project's logo where there is none
   const open_ = who === "public", say = open_ ? "Anyone can open it" : l.access === "signin" ? "Needs a sign-in" : "Only you can open it";
-  const pic = el("span", { class: "pic" }, l.img && /^thumb\/[\w-]+\.jpg$/.test(l.img) ? el("img", { src: l.img, alt: "", loading: "lazy", width: 480, height: 300, onerror: (e) => e.target.replaceWith(logo(p)) }) : logo(p), el("i", { class: open_ ? "open" : "" }, icon(open_ ? ICON.site : ICON.lock)));
-  return el("div", { class: "pcw" }, out({ class: "pc " + p.world, "aria-label": l.t + ", " + p.name + ", " + kindOf(l) + ". " + say }, l.u, pic, el("b", {}, l.t), p.name !== l.t && el("small", {}, p.name.replace(/ \(.*/, "")), el("small", {}, l.off ? "Doesn't load right now" : (l.k === "site" ? kindOf(l) : FORM[l.f] || "Page") + (made({ p, l }) ? " · " + short(made({ p, l })) : ""))), el("button", { type: "button", class: "cp", "aria-label": "Copy the link to " + l.t, onclick: () => copyLinks([{ p, l, who }]) }, icon(COPY)));
+  const pic = el("span", { class: "pic" }, oneOf(l.img) || (l.img && /^thumb\/[\w-]+\.jpg$/.test(l.img)) ? oneOf(l.img) || el("img", { src: l.img, alt: "", loading: "lazy", width: 480, height: 300, onerror: (e) => e.target.replaceWith(logo(p)) }) : logo(p), el("i", { class: open_ ? "open" : "" }, icon(open_ ? ICON.site : ICON.lock)));
+  return el("div", { class: "pcw" }, out({ class: "pc " + p.world, "aria-label": l.t + ", " + p.name + ", " + tagOf(l) + ". " + say }, l.u, pic, el("b", {}, l.t), p.name !== l.t && el("small", {}, p.name.replace(/ \(.*/, "")), el("small", {}, l.off ? "Doesn't load right now" : tagOf(l) + (made({ p, l }) ? " · " + short(made({ p, l })) : ""))), el("button", { type: "button", class: "cp", "aria-label": "Copy the link to " + l.t, onclick: () => copyLinks([{ p, l, who }]) }, icon(COPY)));
 }
 // ---- the picture on Pages: who has how many ----
 let pgProj = "", pvAll = false;
@@ -648,20 +654,40 @@ function drawPv(xs) {
   const seen_ = one, max = gs[0].xs.length, few = pvAll ? gs : gs.slice(0, 5);
   $("pv-rank").replaceChildren(...(["dial", "stream"].includes(v) && !seen_ ? [...few.map((g) => { const open_ = g.xs.filter((x) => x.who === "public").length; return el("button", { type: "button", class: "rk " + g.p.world + (pgProj && pgProj !== g.p.id ? " dim" : ""), "aria-pressed": String(pgProj === g.p.id), "aria-label": tell(g), onclick: () => pgPick(g.p.id) }, el("span", {}, g.p.name), el("i", { "aria-hidden": "true" }, el("u", { style: `width:${100 * open_ / max}%` }), el("u", { class: "shut", style: `width:${100 * (g.xs.length - open_) / max}%` })), el("b", {}, String(g.xs.length))); }), pvMore(gs.length - few.length)].filter(Boolean) : []));
 }
+const newest = (a, b) => !!a.l.off - !!b.l.off || made(b).localeCompare(made(a)) || !!a.in - !!b.in;
+function foldAll(keys) { $("pg-fold").textContent = keys.every(shutG) ? "Open all" : "Fold all"; $("pg-fold").hidden = keys.length < 2; $("pg-fold").onclick = () => { const on = !keys.every(shutG); save("view", (m) => ({ shut: { ...(m.shut || {}), ...Object.fromEntries(keys.map((k) => [k, on])) } })); }; }
+function shelves(xs) { // All: one shelf for each kind, newest first, one card per project before a second one
+  const used = new Set(), rows = KINDS.slice(1).map(([v, t]) => {
+    const l = xs.filter((x) => isKind(x, v)), can = l.filter((x) => !used.has(x.l.u) && (v !== "git" || !x.in) && (v !== "claude" || !["game", "dash", "doc", "slides", "design"].includes(x.l.f))).sort((a, b) => !!b.l.img - !!a.l.img || newest(a, b)), first = new Set(), a = [], b = [];
+    can.forEach((x) => { const k = x.p.id; (first.has(k) ? b : a).push(x); first.add(k); }); const take = [...a, ...b].slice(0, v === "game" ? 5 : 4); take.forEach((x) => used.add(x.l.u)); return [v, t, l.length, take, v === "git" ? new Set(l.map((x) => siteKey(x.l.u))).size + " sites" : ""];
+  }).filter((x) => x[2]); foldAll(rows.map((x) => "ps-" + x[0]));
+  $("pg-list").replaceChildren(...rows.map(([v, t, n, take, more], i) => el("section", { class: "grp shelf" + (i ? "" : " lead") }, el("div", { class: "ph" }, foldH("ps-" + v, t, el("span", {}, more ? more + ", " + n + " pages" : String(n)))),
+    shutG("ps-" + v) ? null : el("div", { class: "gal" }, take.map(pageCard)), n > take.length && !shutG("ps-" + v) && el("button", { type: "button", class: "less", onclick: () => { pgKind = v; draw(); $("pg-kind").scrollIntoView({ block: "center" }); $("pk-" + v)?.focus({ preventScroll: true }); $("pk-" + v)?.scrollIntoView({ block: "nearest", inline: "center" }); } }, "See all " + (more || n)))));
+}
+function siteList(xs, found) { // GitHub Pages: every site by its address, with what's inside it
+  const m = new Map(); xs.forEach((x) => { const k = siteKey(x.l.u); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }); const all_ = pages().filter((x) => isGit(x.l));
+  const sites = [...m].map(([k, l]) => { const top = all_.filter((x) => siteKey(x.l.u) === k).sort((a, b) => a.l.u.length - b.l.u.length)[0]; return { k, top, l: l.filter((x) => x !== top && x.l.u !== top.l.u) }; }).sort((a, b) => newest(a.top, b.top)); $("pg-fold").hidden = true;
+  $("pg-list").replaceChildren(el("div", { class: "sites" }, sites.map(({ k, top, l }) => { const on = found || siteOpen.has(k), id = "si-" + k.split("/").pop().replace(/[^\w-]/g, ""), t = top.p.name.replace(/ \(.*/, ""); return el("section", { class: "site " + top.p.world },
+    out({ class: "wr", "aria-label": top.l.t + ", " + top.p.name + ". Opens the site" }, top.l.u, picOf({ p: { ...top.p, links: [top.l] } }), el("span", {}, el("b", {}, top.l.t), el("small", {}, top.l.off ? "Doesn't load right now" : (t !== top.l.t ? t + " · " : "") + k.split("/").pop())), icon(OUT, "go")),
+    l.length ? el("button", { type: "button", class: "ins", id, "aria-expanded": String(on), onclick: () => { if (!siteOpen.delete(k)) siteOpen.add(k); drawPages(); $(id)?.focus({ preventScroll: true }); } }, el("span", {}, l.length + (found ? " found inside" : " inside")), !on && el("small", {}, l.slice(0, 3).map((x) => x.l.t).join(", ")), icon('<path d="m4.500 6.500 3.500 3.500 3.500-3.500"/>')) : null,
+    on && l.length ? el("div", { class: "gal in3" }, l.map(pageCard)) : null); })));
+}
 function drawPages() {
-  const every = pages(), q = $("pg-q").value.trim().toLowerCase().split(/\s+/).filter(Boolean), hit = (x) => q.every((w) => (x.l.t + " " + x.p.name + " " + x.p.type + " " + kindOf(x.l)).toLowerCase().includes(w));
+  const every = pages(), q = $("pg-q").value.trim().toLowerCase().split(/\s+/).filter(Boolean), hit = (x) => q.every((w) => (x.l.t + " " + x.p.name + " " + x.p.type + " " + kindOf(x.l) + " " + tagOf(x.l) + " " + x.l.u.split("/").slice(3).join(" ")).toLowerCase().includes(w));
   $("pg-n").replaceChildren(...PUB.map(([v, t]) => el("button", { type: "button", id: "pw-" + (v || "all"), "aria-pressed": String(pgWho === v), onclick: () => { pgWho = v; draw(); } }, el("b", {}, String(every.filter((x) => !v || x.who === v).length)), t)));
-  $("pg-kind").replaceChildren(...KINDS.map(([v, t]) => el("button", { type: "button", id: "pk-" + (v || "all"), "aria-pressed": String(pgKind === v), onclick: () => { pgKind = v; draw(); } }, t)));
-  drawPv(every.filter((x) => (!pgWho || x.who === pgWho) && (!pgKind || x.kind === pgKind) && hit(x)));
-  const list = every.filter((x) => (!pgWho || x.who === pgWho) && (!pgKind || x.kind === pgKind) && hit(x) && (!pgProj || x.p.id === pgProj)).sort((a, b) => KINDS.findIndex((k) => k[0] === a.kind) - KINDS.findIndex((k) => k[0] === b.kind)), seen = new Set(live().map((w) => w.id));
+  const inWho = every.filter((x) => !pgWho || x.who === pgWho), nOf = (v) => inWho.filter((x) => isKind(x, v)).length; if (pgKind && !nOf(pgKind)) pgKind = "";
+  $("pg-kind").replaceChildren(...KINDS.filter(([v]) => !v || nOf(v)).map(([v, t]) => el("button", { type: "button", id: "pk-" + (v || "all"), "aria-pressed": String(pgKind === v), onclick: () => { pgKind = v; draw(); $("pk-" + (v || "all"))?.scrollIntoView({ block: "nearest", inline: "center" }); } }, t, v && el("i", {}, String(nOf(v))))));
+  drawPv(every.filter((x) => (!pgWho || x.who === pgWho) && isKind(x, pgKind) && hit(x)));
+  const list = every.filter((x) => (!pgWho || x.who === pgWho) && isKind(x, pgKind) && hit(x) && (!pgProj || x.p.id === pgProj)), seen = new Set(live().map((w) => w.id));
+  $("pg-none").hidden = list.length > 0; $("pg-note").textContent = "A globe means anyone can open it, and a lock means only you can, or it asks you to sign in. Includes projects you've hidden. Checked " + short(data.pagesChecked || data.textChecked) + ".";
+  if (!pgProj && !q.length && !pgKind) return shelves(inWho);
+  if (!pgProj && pgKind === "git") return siteList(list, q.length > 0);
   const order = byWork(data.worlds).sort((a, b) => seen.has(b.id) - seen.has(a.id));
   const groups = order.map((w) => [w, list.filter((x) => x.p.world === w.id).sort((a, b) => !!a.l.off - !!b.l.off || made(b).localeCompare(made(a)))]).filter((g) => g[1].length), fewOf = (i) => q.length || groups.length === 1 ? 999 : i ? 4 : 7;
   $("pg-fold").textContent = groups.every(([w]) => shutG("pg-" + w.id)) ? "Open all" : "Fold all"; $("pg-fold").hidden = groups.length < 2; $("pg-fold").onclick = () => { const on = !groups.every(([w]) => shutG("pg-" + w.id)); save("view", (m) => ({ shut: { ...(m.shut || {}), ...Object.fromEntries(groups.map(([w]) => ["pg-" + w.id, on])) } })); };
   $("pg-list").replaceChildren(...groups.map(([w, l], i) => { const few = fewOf(i); return el("section", { class: "grp " + w.id + (i ? "" : " lead") }, el("div", { class: "ph" }, foldH("pg-" + w.id, sq(), w.name, el("span", {}, String(l.length)))),
     shutG("pg-" + w.id) ? null : el("div", { class: "gal" }, (pgAll.has(w.id) ? l : l.slice(0, few)).map(pageCard)),
     l.length > few && !shutG("pg-" + w.id) && el("button", { type: "button", class: "less", id: "pm-" + w.id, onclick: () => { if (!pgAll.delete(w.id)) pgAll.add(w.id); drawPages(); $("pm-" + w.id)?.focus({ preventScroll: true }); } }, pgAll.has(w.id) ? "Show less" : "Show " + (l.length - few) + " more")); }));
-  $("pg-none").hidden = list.length > 0;
-  $("pg-note").textContent = "A globe means anyone can open it, and a lock means only you can. Includes projects you've hidden. Checked " + short(data.pagesChecked || data.textChecked) + ".";
 }
 
 // ---- working on now: projects you switched on, and Claude's tasks as last read ----
@@ -725,7 +751,7 @@ const isFresh = (x) => (x.on && x.on > x.at ? x.on : x.at) > visit;
 const freshNews = () => visit ? newsAll().filter(isFresh) : [];
 const clock = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 const sinceText = () => { if (!visit) return "The last 30 days"; const d = new Date(visit), k = iso(d), n = until(k); return "Since " + (n === 0 ? "" : n === -1 ? "yesterday, " : n > -7 ? fmt(d, { weekday: "long" }) + ", " : short(k) + ", ") + clock(d); };
-const picOf = (x) => { const l = x.p.links.find((l) => l.u === x.u && l.img) || (x.u ? null : x.p.links.find((l) => l.img)); return el("span", { class: "wp" }, l ? el("img", { src: l.img, alt: "", loading: "lazy", width: 72, height: 45 }) : logo(x.p)); };
+const picOf = (x) => { const l = x.p.links.find((l) => l.u === x.u && l.img) || (x.u ? null : x.p.links.find((l) => l.img)); return el("span", { class: "wp" }, l ? oneOf(l.img) || el("img", { src: l.img, alt: "", loading: "lazy", width: 72, height: 45 }) : logo(x.p)); };
 function drawNew() {
   const l = newsAll(), f = freshNews(), box = $("wn"); box.hidden = !f.length;
   if (f.length) {
@@ -738,7 +764,91 @@ function drawNew() {
     const kids = [el("span", { class: "wq" }, picOf(x), visit && isFresh(x) && el("i", { class: "wd_", role: "img", "aria-label": "New" })), el("span", {}, el("b", {}, x.p.name.replace(/ \(.*/, "")), el("small", {}, x.t)), safe(x.u) ? icon(OUT, "go") : icon('<path d="m6 3.500 4.500 4.500L6 12.500"/>', "go")];
     return safe(x.u) ? out({ class: "wr " + x.p.world }, x.u, ...kids) : el("a", { class: "wr " + x.p.world, href: "#" + x.p.id }, ...kids);
   }))));
-  const t = new Date(data.lastChecked); $("wn-foot").replaceChildren("Last read " + (iso(t) === iso(new Date()) ? "today" : "on " + short(iso(t))) + " at " + clock(t) + ". ", safe(data.ask) ? out({ class: "ul" }, data.ask, "Ask for an update") : "");
+  const t = new Date(checkedAt()); $("wn-foot").replaceChildren("Last read " + (iso(t) === iso(new Date()) ? "today" : "on " + short(iso(t))) + " at " + clock(t) + ". ", safe(data.ask) ? out({ class: "ul" }, data.ask, "Ask for an update") : "");
+}
+
+// ---- pull down to refresh ----
+let pull = null, prHide = 0; // pull = the check under way: when it started, and how the projects stood then
+const MIN = 6e4, SRV = "Claude Code Remote", wait_ = (ms) => new Promise((r) => setTimeout(r, ms));
+const checkedAt = () => Math.max(Date.parse(data.lastChecked) || 0, Date.parse(mark("pull").done) || 0);
+const agoMin = (t) => { const n = Math.round((Date.now() - t) / MIN), k = iso(new Date(t)); return n < 2 ? "just now" : n < 60 ? n + " min ago" : (until(k) === 0 ? "at " : short(k) + " at ") + clock(new Date(t)); };
+const shot = () => Object.fromEntries(data.projects.map((p) => [p.id, p.last + "|" + p.days.length + "|" + p.status]));
+function bar(text, o = {}) { // the line above the page. It stays while a check runs, then folds away.
+  const b = $("pr"); clearTimeout(prHide); b.hidden = !text; b.style.height = ""; b.className = o.busy ? "busy" : o.pct == null ? "said" : ""; if (!text) return;
+  if ($("pr-t").textContent !== text) $("pr-t").textContent = text;
+  $("pr-r").style.strokeDasharray = (o.busy ? 28 : o.pct ?? 100) + " 100";
+  $("pr-b").hidden = !o.act; if (o.act) { $("pr-b").textContent = o.act[0]; $("pr-b").onclick = o.act[1]; }
+  $("pr-a").hidden = !(o.ask && safe(data.ask)); if (o.ask && safe(data.ask)) $("pr-a").href = data.ask;
+  if (o.fold !== 0 && !o.busy && o.pct == null) prHide = setTimeout(() => bar(""), o.fold || 7000);
+  if (scrollY > 60 && !o.busy && o.pct == null) toast(text);
+}
+const names = (l) => l.length === 1 ? l[0] : l.length === 2 ? l.join(" and ") : l.slice(0, 2).join(", ") + " and " + (l.length - 2) + " more";
+function told(had) { // what a finished check brought
+  const moved = data.projects.filter((p) => had[p.id] !== shot()[p.id]).map((p) => p.name.replace(/ \(.*/, ""));
+  bar(moved.length ? "New work in " + names(moved) : "Up to date. No new work found.", { fold: 9000 });
+}
+async function refresh(force) {
+  if (!data || pull) return; if ($("sheet").open) $("sheet").close(); scrollTo(0, 0);
+  if (PUBLIC) return readGitHub();
+  const last = Math.max(checkedAt(), Date.parse(mark("pull").fired) || 0);
+  if (!force && Date.now() - last < 60 * MIN) return bar("Checked " + agoMin(last), { act: ["Check again", () => refresh(true)], fold: 9000 });
+  pull = { t: Date.now(), had: shot() }; bar("Checking GitHub", { busy: 1 });
+  const mcp = data.pull && await Promise.race([Promise.resolve(window.claude?.use?.("mcp")).catch(() => null), wait_(15000)]);
+  if (!mcp) { pull = null; return bar("This view can't start a check.", { ask: 1, fold: 12000 }); }
+  try { await mcp.callTool(SRV, "fire_trigger", { trigger_id: data.pull, text: "The user started this run by pulling down on the page. Do steps 1 to 3 only, then stop: the public page waits for the next scheduled run." }); }
+  catch (e) {
+    const no = ["approval_required", "consent_required", "cancelled"].includes(e?.code), off = ["server_not_connected", "needs_reauth", "blocked_by_policy", "not_granted", "capability_disabled", "bad_request", "tool_error"].includes(e?.code);
+    pull = null; return bar(no ? "Claude needs your OK to check. Pull down again to see the question." : off ? "The check can't start from here." : "The check may not have started. Try again in a minute.", { ask: off, fold: 12000 });
+  }
+  keep({ fired: new Date(pull.t).toISOString() }); follow(mcp);
+}
+const keep = (x) => { marks.pull = { ...mark("pull"), ...x, at: new Date().toISOString() }; db?.doc("marks/pull").set({ ...marks.pull }).catch(() => {}); };
+async function follow(mcp) { // new work arrives as a new version, and the page then reloads by itself
+  const me = pull; bar("Checking GitHub, about a minute", { busy: 1 });
+  mcp ||= await Promise.race([Promise.resolve(window.claude?.use?.("mcp")).catch(() => null), wait_(15000)]);
+  while (mcp && pull === me && Date.now() - me.t < 4 * MIN) {
+    await wait_(Date.now() - me.t < 25000 ? 12000 : 8000); if (pull !== me) return;
+    let run; try { const x = await mcp.callTool(SRV, "list_triggers", { recurring: true, enabled: true, limit: 100 }, { cache: false }), l = x.payload?.data || JSON.parse(x.content?.find((b) => b.type === "text")?.text || "{}").data || []; run = l.find((y) => y.id === data.pull)?.last_run; } catch (e) { if (!e?.retryable && e?.code) break; continue; }
+    if (!run?.finished_at || Date.parse(run.fired_at) < me.t - 30000) continue;
+    if (!/SUCCEEDED$/.test(run.status)) { pull = null; return bar("The check didn't finish. Try again later.", { ask: 1, fold: 12000 }); }
+    await wait_(12000); if (pull !== me) return; pull = null; keep({ done: run.finished_at }); told(me.had); draw(); return;
+  }
+  if (pull === me) { pull = null; bar("Still checking. New work shows here when it's in.", { fold: 9000 }); }
+}
+function resume(was) { // after the reload that brings the new data
+  if (!was?.t || Date.now() - was.t > 10 * MIN) return;
+  if (Date.parse(data.lastChecked) > was.t - 2 * MIN) return told(was.had); pull = was; follow();
+}
+async function readGitHub() { // public page: GitHub's own list of public repos, at most once a minute
+  if (Date.now() - checkedAt() < MIN) return bar("Checked just now");
+  const me = pull = { t: Date.now(), had: shot() }, since = data.lastChecked, repos = {}; bar("Checking GitHub", { busy: 1 });
+  data.projects.forEach((p) => p.links.forEach((l) => { const m = l.k === "repo" && /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)$/.exec(l.u); if (m) repos[m[1].toLowerCase()] = p; }));
+  const get = async (path) => { const x = await fetch("https://api.github.com/" + path, { headers: { Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout?.(15000) }); if (!x.ok) throw x.status; return x.json(); };
+  const ny = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  try {
+    const owners = [...new Set(Object.keys(repos).map((x) => x.split("/")[0]))], all_ = (await Promise.all(owners.map((o) => get("users/" + o + "/repos?per_page=100&sort=pushed")))).flat();
+    const fresh = all_.filter((x) => repos[String(x.full_name).toLowerCase()] && !x.fork && x.pushed_at > since).slice(0, 8);
+    await Promise.all(fresh.map(async (x) => {
+      const p = repos[x.full_name.toLowerCase()], days = [ny(x.pushed_at)], log = await get("repos/" + x.full_name + "/commits?per_page=100&since=" + encodeURIComponent(since)).catch(() => []);
+      log.forEach((k) => { if (!/\[bot\]|pipeline/i.test(k.commit?.author?.name || "") && k.commit?.committer?.date) days.push(ny(k.commit.committer.date)); });
+      days.filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).forEach((d) => { const n = Math.round((day(d) - day(data.weekZero)) / DAY); if (n >= 0 && n < 182 && !p.days.includes(n)) p.days.push(n); if (d > p.last) p.last = d; });
+      p.days.sort((a, b) => a - b); if (p.status === "quiet" && -until(p.last) <= data.activeDays) p.status = "active";
+    }));
+    data.lastChecked = new Date().toISOString(); pull = null; draw(); told(me.had);
+  } catch (e) { pull = null; bar(e === 403 || e === 429 ? "GitHub is limiting checks. Try again in an hour." : "Couldn't reach GitHub. Try again."); }
+}
+function pullable() {
+  const FULL = 76, box = $("pr"); let from = null, d = 0, live_ = false, raf = 0;
+  const inner = (n) => { for (; n && n !== document.body; n = n.parentElement) { if (n.scrollTop > 0 || /^(INPUT|TEXTAREA|SELECT|DIALOG)$/.test(n.tagName)) return true; } return false; };
+  const end = (ok) => { if (live_) { cancelAnimationFrame(raf); box.classList.remove("drag"); if (ok && d >= FULL) refresh(); else bar(""); } from = null; live_ = false; d = 0; };
+  addEventListener("touchstart", (e) => { if (e.touches.length !== 1) return end(false); from = !pull && scrollY <= 0 && !$("sheet").open && !inner(e.target) ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  addEventListener("touchmove", (e) => {
+    if (!from) return; const x = e.touches[0].clientX - from[0], y = e.touches[0].clientY - from[1];
+    if (!live_) { if (Math.abs(x) < 8 && Math.abs(y) < 8) return; if (y < Math.abs(x) * 1.3 || scrollY > 0) { from = null; return; } live_ = true; }
+    if (e.cancelable) e.preventDefault(); d = Math.max(0, y * .55);
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (!live_) return; bar(d >= FULL ? "Let go to refresh" : "Pull down to refresh", { pct: Math.min(100, d / FULL * 100) }); box.classList.add("drag"); box.style.height = Math.min(d, FULL + (d - FULL) * .25) + "px"; });
+  }, { passive: false });
+  addEventListener("touchend", () => end(true)); addEventListener("touchcancel", () => end(false));
 }
 
 // ---- sticky notes: each one is its own record, so two devices don't overwrite each other ----
@@ -976,13 +1086,13 @@ const kindLine = (l) => l.k === "repo" || l.k === "file" ? (l.access === "privat
 const lk = (l) => out({ class: "lk" }, l.u, icon(ICON[l.k === "repo" && l.access === "private" ? "lock" : l.k] || ICON.repo), el("span", {}, el("b", {}, l.k === "repo" ? l.u.slice(19) : l.t), el("small", {}, kindLine(l))), icon(OUT));
 function projectSheet(p) {
   if ($("sheet").dataset.kind !== "p-" + p.id) delete spot["sheet-days"];
-  const w = p.world, m = mood(p), two = [repoOf(p), homeOf(p)].filter(Boolean), links = p.links.filter((l) => safe(l.u) && !two.includes(l)), tipLine = el("p", { class: "tip" });
+  const w = p.world, m = mood(p), two = [repoOf(p), homeOf(p)].filter(Boolean), inn = pages().filter((x) => x.in && x.p === p).length, links = p.links.filter((l) => safe(l.u) && !two.includes(l)), tipLine = el("p", { class: "tip" });
   const was = $("sheet").dataset.kind === "p-" + p.id && $("sheet-in").querySelector("details[open]");
   const note = el("textarea", { id: "note", maxLength: 2000, "aria-label": "Your note", value: drafts[p.id] ?? mark(p.id).note ?? "", oninput: () => { drafts[p.id] = note.value; keep.hidden = note.value === (mark(p.id).note || ""); } });
   const keep = el("button", { type: "button", class: "btn main", style: "margin-top:8px", hidden: !(p.id in drafts) || drafts[p.id] === (mark(p.id).note || ""), onclick: async () => { const v = note.value; if (await save(p.id, () => ({ note: v }))) { delete drafts[p.id]; draw(); toast("Note saved"); } } }, "Save note");
   const pin = !!mark(p.id).pin, off = hidden(p), steps = stepsOf(p);
   openSheet("p-" + p.id, head(w, [sq(), data.worlds.find((x) => x.id === w).name, " · ", st(m), MOODS[m]], p.name, logo(p, "l")), el("div", { class: "bd " + w },
-    el("div", { class: "box" }, two.length ? two.map(lk) : el("p", { class: "soft pad" }, "No repo or page yet.")),
+    el("div", { class: "box" }, two.length ? two.map(lk) : el("p", { class: "soft pad" }, "No repo or page yet."), inn > 0 && el("button", { type: "button", class: "plus", onclick: () => { pgKind = pgWho = pgProj = ""; $("pg-q").value = p.name; $("sheet").dataset.keep = "1"; $("sheet").close(); view = ""; go("pages"); } }, "See " + inn + " more inside the site")),
     el("h3", {}, "Activity"), cal("sheet-days", [p], tipLine), tipLine,
     links.length || p.channel ? el("details", { open: was && was.dataset.d === "l", "data-d": "l" }, el("summary", {}, "More links"), links.map(lk), safe(p.channel?.u) && out({ class: "lk" }, p.channel.u, icon(ICON.page), el("span", {}, el("b", {}, p.channel.name), el("small", {}, "Channel")), icon(OUT))) : null,
     null));
@@ -1032,8 +1142,9 @@ function askWords(w, name, words, step) {
 }
 function infoSheet() {
   const old = data.closeable.filter((c) => c.p.some((i) => !hidden(by[i]))), n = old.reduce((s, c) => s + c.tasks.length, 0);
-  openSheet("info", head("", "Checked " + new Date(data.lastChecked).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), "Settings"), el("div", { class: "bd" },
-    el("h3", { style: "margin-top:0" }, "Design"), el("div", { class: "box" }, el("button", { type: "button", class: "plus", onclick: designSheet }, TV.find((x) => x[0] === tv())[1] + ", " + PAL[ds("colors")][0] + ". Change the design")),
+  openSheet("info", head("", "Checked " + agoMin(checkedAt()), "Settings"), el("div", { class: "bd" },
+    el("div", { class: "box" }, el("button", { type: "button", class: "plus", onclick: () => refresh() }, "Refresh now")),
+    el("h3", {}, "Design"), el("div", { class: "box" }, el("button", { type: "button", class: "plus", onclick: designSheet }, TV.find((x) => x[0] === tv())[1] + ", " + PAL[ds("colors")][0] + ". Change the design")),
     el("h3", {}, "Projects"), el("div", { class: "box" }, el("button", { type: "button", class: "plus", onclick: pickSheet }, data.projects.filter(hidden).length + " hidden. Choose projects")),
     el("h3", {}, "Clean up"), el("p", {}, n ? n + " tasks look finished. You can close them in each channel's Tasks list." : "No finished tasks are left to close."),
     old.map((c, i) => el("details", { style: i ? "margin-top:0" : "" }, el("summary", {}, c.channel + " (" + c.tasks.length + ")"), el("ul", { class: "txt" }, c.tasks.map((t) => el("li", {}, t))), safe(c.u) && el("div", { class: "go", style: "margin:12px 0" }, out({ class: "btn" }, c.u, "Open channel")))),
@@ -1041,7 +1152,7 @@ function infoSheet() {
     el("details", { style: "margin-top:6px" }, el("summary", {}, "How to read it"), el("ul", { class: "txt" },
       ORDER.slice(0, 4).map((m, i) => el("li", {}, MOODS[m] + ": " + ["only you can take the next step.", "work was seen in the " + data.activeDays + " days before the last check.", "nothing seen since its last date.", "delivered, or its date has passed."][i])),
       el("li", {}, "Dial: each ring is a project and each piece is a week, brighter when you worked more days. The white hand is today."), el("li", {}, "Timeline: work is on the left of the white line, and due dates are on the right. Tap the top bars to see one day."), el("li", {}, "Blocks: the bigger the block, the more you worked on it lately, or the more is in it if you put Biggest first."), el("li", {}, "Levels: each bar is a project, and each block is a day worked."), el("li", {}, "Stream: each band is a topic, wider in weeks with more work."), el("li", {}, "On Pages, the same views show how many pages each project has. Tap a project to see its pages and copy their links."), el("li", {}, "Heat map: each square is one day, in the color and shape of its busiest topic."), el("li", {}, "A lock marks a private repo, which opens only when you're signed in to GitHub."), el("li", {}, "Activity counts days with a GitHub commit or a project's latest page update. Automatic updates are left out."),
-      el("li", {}, "Your steps, ticks, pins, priorities, target dates, notes, hidden projects and design are saved here. They don't change your repos, channels or tasks."), el("li", {}, "Dates, activity and new repos come from GitHub when Claude checks. Summaries and next steps are from " + short(data.textChecked) + "."), !PUBLIC && el("li", {}, "What's new counts from your last visit, and a break of an hour starts a new one."), el("li", {}, "The arrow beside a step opens the place where you do it."), el("li", {}, "Smart puts first what is due, pinned or high priority, then what you worked on most and most recently."), !PUBLIC && el("li", {}, "Today's plan holds up to three steps. What you don't finish can carry over the next day."), el("li", {}, "On a keyboard, press N for a new step, M for a note, P to plan your day and / to search."))),
+      el("li", {}, "Your steps, ticks, pins, priorities, target dates, notes, hidden projects and design are saved here. They don't change your repos, channels or tasks."), el("li", {}, PUBLIC ? "Pull down to check GitHub for new work." : "Pull down, or press Refresh, to have Claude check GitHub for dates, activity and new repos. It takes about a minute, and within an hour of the last check it asks first."), !PUBLIC && el("li", {}, "Summaries and next steps are from " + short(data.textChecked) + ". Ask Claude for an update to renew them."), !PUBLIC && el("li", {}, "What's new counts from your last visit, and a break of an hour starts a new one."), el("li", {}, "The arrow beside a step opens the place where you do it."), el("li", {}, "Smart puts first what is due, pinned or high priority, then what you worked on most and most recently."), !PUBLIC && el("li", {}, "Today's plan holds up to three steps. What you don't finish can carry over the next day."), el("li", {}, "On a keyboard, press N for a new step, M for a note, P to plan your day and / to search."))),
     el("details", {}, el("summary", {}, "What may be missing"), el("p", {}, "Read from " + data.read + "."), el("ul", { class: "txt", style: "margin-top:10px" }, data.gaps.map((g) => el("li", {}, g))))));
   paint();
 }
@@ -1049,7 +1160,7 @@ function infoSheet() {
 function drawMenu() { // everything that isn't on the first two screens
   const go_ = (t, n, h) => typeof h === "string" ? el("a", { href: "#" + h }, t, el("span", {}, n)) : el("button", { type: "button", onclick: h }, t, el("span", {}, n)), rv = review();
   $("menu").replaceChildren(...[!PUBLIC && newsAll().length && go_("What's new", freshNews().length ? freshNews().length + " new" : "", "new"), go_("Coming up", dates().length ? "Next " + short(dates()[0].on) : "", "timeline"), go_("Weekly review", rv.moved.length + " moved", reviewSheet), go_("Breakdown", "", "breakdown"), go_("Shared", shared ? String(shared.items.length) : "", "shared"), !PUBLIC && go_("Working on now", String(nowOn().length + tasks("w").length || ""), "now"), !PUBLIC && go_("Notes", String(notes().length || ""), "notes"),
-    go_("Choose projects", data.projects.filter(hidden).length + " hidden", pickSheet), go_("Design", TV.find((x) => x[0] === tv())[1] + ", " + PAL[ds("colors")][0], designSheet), go_("Settings", "", infoSheet)].filter(Boolean));
+    go_("Choose projects", data.projects.filter(hidden).length + " hidden", pickSheet), go_("Design", TV.find((x) => x[0] === tv())[1] + ", " + PAL[ds("colors")][0], designSheet), go_("Settings", "", infoSheet), go_("Refresh", "Checked " + agoMin(checkedAt()), () => refresh())].filter(Boolean));
 }
 
 // ---- moving around ----
@@ -1108,7 +1219,7 @@ function start(was) {
   $("dark").addEventListener("click", () => setMode(isDark() ? "light" : "dark")); sys.addEventListener("change", paint);
   for (const i of ["away", "choose", "eye"]) $(i).addEventListener("click", pickSheet);
   $("more-heat").addEventListener("click", () => { allHeat = !allHeat; draw(); });
-  addEventListener("keydown", (e) => { if (e.metaKey || e.ctrlKey || e.altKey || $("sheet").open || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) return; if (e.key === "/") { e.preventDefault(); $("find").click(); } else if (e.key === "n") { e.preventDefault(); addSheet(""); } else if (e.key === "p" && !PUBLIC) { e.preventDefault(); planSheet(); } else if (e.key === "m" && !PUBLIC) { e.preventDefault(); noteSheet(); } });
+  addEventListener("keydown", (e) => { if (e.metaKey || e.ctrlKey || e.altKey || $("sheet").open || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) return; if (e.key === "/") { e.preventDefault(); $("find").click(); } else if (e.key === "r") { e.preventDefault(); refresh(); } else if (e.key === "n") { e.preventDefault(); addSheet(""); } else if (e.key === "p" && !PUBLIC) { e.preventDefault(); planSheet(); } else if (e.key === "m" && !PUBLIC) { e.preventDefault(); noteSheet(); } });
   $("find").addEventListener("click", () => { status = ""; view = "projects"; topic = ""; go("projects"); show(); $("f-q").focus(); });
   $("filt").addEventListener("click", () => { const on = $("v-projects").classList.toggle("filtering"); $("filt").setAttribute("aria-expanded", String(on)); });
   $("more").addEventListener("click", () => { all = !all; draw(); });
@@ -1125,15 +1236,16 @@ function start(was) {
   document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href^="#"]'); if (a && a.hash === location.hash) route(); });
   if (location.hash || !was.view) route(); else show();
   if (was.y) scrollTo(0, was.y);
-  window.claude?.hot?.snapshot?.(() => ({ view, topic, status, all, drafts, q: $("f-q").value, group: $("f-group").value, y: scrollY }));
+  window.claude?.hot?.snapshot?.(() => ({ pull, view, topic, status, all, drafts, q: $("f-q").value, group: $("f-group").value, y: scrollY }));
   addEventListener("claude:export", (e) => e.detail.setRows("#steps", data.projects.map((p) => ({ Project: p.name, Topic: p.type, Status: MOODS[mood(p)], Priority: PRIO[prio(p)] || "", "Target date": mark(p.id).target || "", Shown: hidden(p) ? "No" : "Yes", "At a glance": p.s, "Where it stands": p.now, Next: p.next || "", Steps: stepsOf(p).map((a) => (ticked(p.id, a.k) ? "(done) " : "") + a.do + (a.by ? " (" + a.by + ")" : "")).join("; "), Dates: p.dates.map((d) => d.on + " " + d.what).join("; "), Links: p.links.map((l) => l.t + " " + l.u).join("; "), "Good to know": p.note || "", "Last seen": p.last + ", " + p.lastWhat, "Your note": mark(p.id).note || "" }))));
-  openStore();
+  openStore(); pullable(); resume(was.pull);
   Promise.resolve(window.claude?.use?.("room")).then((r) => { room = r || null; }).catch(() => {});
 }
 fetch("projects.json").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => {
   data = d;
   if (!PUBLIC) fetch("now.json").then((r) => r.ok ? r.json() : null).then((a) => { if (a) { taskFile = a; if (Object.keys(by).length) draw(); } }).catch(() => {});
   if (!PUBLIC) fetch("chats.json").then((r) => r.ok ? r.json() : null).then((a) => { if (a) { chatFile = a; if (Object.keys(by).length) draw(); } }).catch(() => {});
+  fetch("inside.json").then((r) => r.ok ? r.json() : null).then((a) => { if (a) { insideFile = a; if (Object.keys(by).length) draw(); } }).catch(() => {});
   if (0) fetch("assets.json").then((r) => r.ok ? r.json() : null).then((a) => { if (!a) return; a.items = a.items.filter((x) => by[x.p] || d.projects.some((p) => p.id === x.p)); shared = a; if (by[a.items[0].p]) draw(); }).catch(() => {});
   if (window.claude?.hot?.ready) window.claude.hot.ready((w) => start(w || {})); else start(window.claude?.hot?.data ?? {});
 }).catch((e) => { console.error(e); $("steps").replaceChildren(el("li", { class: "soft pad" }, "Your projects didn't load. Check your connection and open the page again.")); });
