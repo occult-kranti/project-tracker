@@ -13,7 +13,7 @@
   <a href="#today" id="t-today">Today</a>
   <a href="#projects" id="t-projects">Projects</a>
   <a href="#pages" id="t-pages">Pages</a>
-  <a href="#chats" id="t-chats">Chats</a>
+  <a href="#donna" id="t-chats">Donna</a>
   <a href="#menu" id="t-menu">More</a>
   <div id="topics" hidden></div>
 </nav>
@@ -88,8 +88,19 @@
     <div class="in"><div id="nt-list" class="sns"></div><p id="nt-none" class="soft pad" hidden>No match.</p></div>
   </section>
 
+  <section id="v-donna" aria-labelledby="h" hidden>
+    <div class="band"><div class="seg sw2 sw3" role="group" aria-label="Donna"><a href="#donna">Ask</a><a href="#office">Office</a><a href="#chats">Chats</a></div></div>
+    <div class="in dnw"><div id="dn-log" role="log" aria-label="Donna"></div>
+      <form id="dn-f"><textarea id="dn-q" rows="1" maxlength="4000" placeholder="Ask Donna, or give her a goal" aria-label="Message to Donna"></textarea><button type="submit" id="dn-go" aria-label="Send"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4.500M4.800 9.500 10 4.300l5.200 5.200"/></svg></button></form></div>
+  </section>
+
+  <section id="v-office" aria-labelledby="h" hidden>
+    <div class="band"><div class="seg sw2 sw3" role="group" aria-label="Donna"><a href="#donna">Ask</a><a href="#office">Office</a><a href="#chats">Chats</a></div></div>
+    <div class="in"><div id="of-top"></div><div id="of-list"></div><p class="soft small" id="of-note"></p></div>
+  </section>
+
   <section id="v-chats" aria-labelledby="h" hidden>
-    <div class="band">
+    <div class="band"><div class="seg sw2 sw3" role="group" aria-label="Donna"><a href="#donna">Ask</a><a href="#office">Office</a><a href="#chats">Chats</a></div>
       <div class="go" id="ch-go"></div>
       <input id="ch-q" class="find" type="search" placeholder="Search chats" aria-label="Search chats" autocomplete="off">
       <div id="ch-kind" class="tabs" role="group" aria-label="Filter by kind"></div>

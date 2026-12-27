@@ -5,7 +5,7 @@
 <title>Project manager</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..800&family=Geist:wght@400..700&family=Instrument+Sans:wdth,wght@75..100,400..700&family=Geist+Mono:wght@400..700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=e45a52a0">
+<link rel="stylesheet" href="style.css?v=7823f9d6">
 </head>
 <body>
 <nav aria-label="Main" class="band">
@@ -13,11 +13,12 @@
   <a href="#today" id="t-today">Today</a>
   <a href="#projects" id="t-projects">Projects</a>
   <a href="#pages" id="t-pages">Pages</a>
-  <a href="#chats" id="t-chats">Chats</a>
+  <a href="#donna" id="t-chats">Donna</a>
   <a href="#menu" id="t-menu">More</a>
   <div id="topics" hidden></div>
 </nav>
 <main>
+  <div id="pr" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="8.500" pathLength="100" id="pr-r"/></svg><p id="pr-t" role="status"></p><button type="button" id="pr-b" hidden></button><a id="pr-a" target="_blank" rel="noopener" hidden>Ask for an update</a></div>
   <header class="band">
     <div><h1 id="h">Today</h1><p id="sub"></p></div>
     <button type="button" id="dark" aria-label="Switch to dark mode"></button>
@@ -28,7 +29,7 @@
 
   <section id="v-today" aria-labelledby="h">
     <div id="hi" hidden></div>
-    <section id="pl" aria-label="Today's plan" hidden></section>
+    <div id="top_"><section id="pl" aria-label="Today's plan" hidden></section><a href="#new" id="wn" hidden></a></div>
     <div id="tv"><div id="tv-art"></div><div id="tv-one"></div><div id="tv-mix" role="group" aria-label="Show one topic"></div><div id="tv-pick" role="group" aria-label="View"></div></div>
     <div class="band">
       <div class="hero">
@@ -79,6 +80,8 @@
     </div>
   </section>
 
+  <section id="v-new" aria-labelledby="h" hidden><div class="in"><div id="wn-list"></div><p id="wn-none" class="soft pad" hidden>Nothing yet.</p><p id="wn-foot" class="soft small"></p></div></section>
+
   <section id="v-now" aria-labelledby="h" hidden><div class="in"><div id="nw-full"></div><p id="nw-note" class="soft small"></p></div></section>
 
   <section id="v-notes" aria-labelledby="h" hidden>
@@ -86,8 +89,19 @@
     <div class="in"><div id="nt-list" class="sns"></div><p id="nt-none" class="soft pad" hidden>No match.</p></div>
   </section>
 
+  <section id="v-donna" aria-labelledby="h" hidden>
+    <div class="band"><div class="seg sw2 sw3" role="group" aria-label="Donna"><a href="#donna">Ask</a><a href="#office">Office</a><a href="#chats">Chats</a></div></div>
+    <div class="in dnw"><div id="dn-log" role="log" aria-label="Donna"></div>
+      <form id="dn-f"><textarea id="dn-q" rows="1" maxlength="4000" placeholder="Ask Donna, or give her a goal" aria-label="Message to Donna"></textarea><button type="submit" id="dn-go" aria-label="Send"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4.500M4.800 9.500 10 4.300l5.200 5.200"/></svg></button></form></div>
+  </section>
+
+  <section id="v-office" aria-labelledby="h" hidden>
+    <div class="band"><div class="seg sw2 sw3" role="group" aria-label="Donna"><a href="#donna">Ask</a><a href="#office">Office</a><a href="#chats">Chats</a></div></div>
+    <div class="in"><div id="of-top"></div><div id="of-list"></div><p class="soft small" id="of-note"></p></div>
+  </section>
+
   <section id="v-chats" aria-labelledby="h" hidden>
-    <div class="band">
+    <div class="band"><div class="seg sw2 sw3" role="group" aria-label="Donna"><a href="#donna">Ask</a><a href="#office">Office</a><a href="#chats">Chats</a></div>
       <div class="go" id="ch-go"></div>
       <input id="ch-q" class="find" type="search" placeholder="Search chats" aria-label="Search chats" autocomplete="off">
       <div id="ch-kind" class="tabs" role="group" aria-label="Filter by kind"></div>
@@ -206,8 +220,8 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="sh-games" clipPathUnits="objectBoundingBox"><path d="M0.100 0.220Q0.100 0.100 0.220 0.100L0.780 0.100Q0.900 0.100 0.900 0.220L0.900 0.780Q0.900 0.900 0.780 0.900L0.220 0.900Q0.100 0.900 0.100 0.780Z"/></clipPath><clipPath id="sh-research" clipPathUnits="objectBoundingBox"><path d="M.05 .5a.45 .45 0 1 1 .9 0a.45 .45 0 1 1 -.9 0Z"/></clipPath><clipPath id="sh-daftar" clipPathUnits="objectBoundingBox"><path d="M0.429 0.051Q0.500 -0.020 0.571 0.051L0.949 0.429Q1.020 0.500 0.949 0.571L0.571 0.949Q0.500 1.020 0.429 0.949L0.051 0.571Q-0.020 0.500 0.051 0.429Z"/></clipPath><clipPath id="sh-astrology" clipPathUnits="objectBoundingBox"><path d="M0.490 -0.032Q0.500 -0.060 0.510 -0.032L0.642 0.320Q0.652 0.348 0.680 0.358L1.032 0.490Q1.060 0.500 1.032 0.510L0.680 0.642Q0.652 0.652 0.642 0.680L0.510 1.032Q0.500 1.060 0.490 1.032L0.358 0.680Q0.348 0.652 0.320 0.642L-0.032 0.510Q-0.060 0.500 -0.032 0.490L0.320 0.358Q0.348 0.348 0.358 0.320Z"/></clipPath><clipPath id="sh-space" clipPathUnits="objectBoundingBox"><path d="M0.670 0.067Q0.750 0.067 0.790 0.136L0.960 0.431Q1.000 0.500 0.960 0.569L0.790 0.864Q0.750 0.933 0.670 0.933L0.330 0.933Q0.250 0.933 0.210 0.864L0.040 0.569Q0.000 0.500 0.040 0.431L0.210 0.136Q0.250 0.067 0.330 0.067Z"/></clipPath><clipPath id="sh-india" clipPathUnits="objectBoundingBox"><path d="M.02 .74A.48 .48 0 0 1 .98 .74Z"/></clipPath><clipPath id="sh-other" clipPathUnits="objectBoundingBox"><path d="M0.451 0.107Q0.500 0.020 0.549 0.107L0.971 0.853Q1.020 0.940 0.920 0.940L0.080 0.940Q-0.020 0.940 0.029 0.853Z"/></clipPath><clipPath id="sh-fresh" clipPathUnits="objectBoundingBox"><path d="M0.350 0.100Q0.350 0.060 0.390 0.060L0.610 0.060Q0.650 0.060 0.650 0.100L0.650 0.310Q0.650 0.350 0.690 0.350L0.900 0.350Q0.940 0.350 0.940 0.390L0.940 0.610Q0.940 0.650 0.900 0.650L0.690 0.650Q0.650 0.650 0.650 0.690L0.650 0.900Q0.650 0.940 0.610 0.940L0.390 0.940Q0.350 0.940 0.350 0.900L0.350 0.690Q0.350 0.650 0.310 0.650L0.100 0.650Q0.060 0.650 0.060 0.610L0.060 0.390Q0.060 0.350 0.100 0.350L0.310 0.350Q0.350 0.350 0.350 0.310Z"/></clipPath></defs></svg>
 <dialog id="sheet" aria-labelledby="sheet-h"><div id="sheet-in"></div></dialog>
 <div id="toast" role="status" aria-live="polite" hidden><span></span><button type="button" id="undo">Undo</button></div>
-<script src="local.js?v=8edc7cb1"></script>
+<script src="local.js?v=d64b55d6"></script>
 <script src="logos.js?v=62443df4"></script>
-<script src="app.js?v=179aa6b0"></script>
+<script src="app.js?v=940fc4aa"></script>
 </body>
 </html>
