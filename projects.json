@@ -1,8 +1,8 @@
 {
-"lastChecked": "2026-12-22T05:36:00Z",
+"lastChecked": "2026-12-26T23:59:00Z",
 "activeDays": 14,
-"textChecked": "2026-12-22",
-"pagesChecked": "2026-12-22",
+"textChecked": "2026-12-26",
+"pagesChecked": "2026-12-26",
 "checks": [],
 "closeable": [],
 "read": "public GitHub repos",
@@ -146,6 +146,7 @@
 129,
 171,
 172,
+175,
 176
 ]
 },
@@ -175,7 +176,7 @@
 "name": "Channeling dataset paper",
 "type": "Research",
 "status": "active",
-"last": "2026-12-21",
+"last": "2026-12-22",
 "now": "",
 "s": "",
 "links": [
@@ -203,7 +204,8 @@
 134,
 137,
 168,
-175
+175,
+176
 ]
 },
 {
@@ -211,7 +213,7 @@
 "name": "Bashar Index and channeling analysis",
 "type": "Research",
 "status": "active",
-"last": "2026-12-08",
+"last": "2026-12-25",
 "now": "",
 "s": "",
 "links": [
@@ -250,7 +252,9 @@
 156,
 157,
 161,
-162
+162,
+176,
+179
 ]
 },
 {
@@ -407,7 +411,7 @@
 "name": "Daftar and Donna",
 "type": "Daftar",
 "status": "active",
-"last": "2026-12-15",
+"last": "2026-12-26",
 "now": "",
 "s": "",
 "links": [
@@ -441,7 +445,9 @@
 156,
 157,
 163,
-169
+169,
+177,
+180
 ]
 },
 {

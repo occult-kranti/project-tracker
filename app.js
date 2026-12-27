@@ -86,7 +86,7 @@ function openStore() {
         if ((mark(id).at || "") > (seen[id]?.at || "")) continue; // our newer change is on its way
         if (seen[id]) marks[id] = seen[id]; else delete marks[id];
       }
-      db = d; clearTimeout(timer); give(); draw();
+      db = d; clearTimeout(timer); give(); visited(); draw();
     }, () => { clearTimeout(timer); give(); });
   }).catch(() => { clearTimeout(timer); give(); });
 }
@@ -229,7 +229,7 @@ const tick = (id, a, name) => el("label", { class: "tick" }, el("input", { type:
 function stepRow(r) {
   const { a } = r, key = r.id + "-" + a.k, on = open === key;
   return el("li", { class: "step " + r.w }, el("div", { class: "line" }, tick(r.id, a),
-    el("button", { type: "button", class: "what", id: "w-" + key, "aria-expanded": String(on), onclick: () => { open = on ? "" : key; draw(); } }, el("b", {}, a.t), el("small", {}, sq(), r.name)), a.by ? dueText(a) : el("span")),
+    el("button", { type: "button", class: "what", id: "w-" + key, "aria-expanded": String(on), onclick: () => { open = on ? "" : key; draw(); } }, el("b", {}, a.t), el("small", {}, sq(), r.name)), a.by ? dueText(a) : el("span"), a.go && safe(a.go.u) && !ticked(r.id, a.k) ? out({ class: "goto", "aria-label": a.go.t + ": " + a.t }, a.go.u, icon(OUT)) : el("span")),
     on && el("div", { class: "acts" }, !a.own && el("p", {}, a.why ? a.why.replace(/\.?$/, ".") : a.do + "."),
       a.go && safe(a.go.u) && out({ class: "btn main" }, a.go.u, a.go.t), a.links?.map((l) => safe(l.u) && out({ class: "btn" }, l.u, l.t)),
       [["Tomorrow", 1, "tomorrow"], ["Next week", 7, "next week"]].map(([t, n, w]) => el("button", { type: "button", class: "btn", onclick: () => { open = ""; nap(r.id, a.k, n).then((ok) => ok && toast("Moved to " + w, () => nap(r.id, a.k, 0))); } }, t)),
@@ -285,7 +285,7 @@ function drawToday() {
   $("streak").replaceChildren(...(k.run > 1 ? [el("b", {}, k.run + " days"), " in a row"] : k.best ? ["Best day ", el("b", {}, k.best)] : []));
   for (const v of ["shapes", "logos"]) $("look-" + v).setAttribute("aria-pressed", String(look() === v));
   $("cal").replaceChildren(cal("days", shown().filter((p) => !only || p.world === only), $("cal-tip")), el("div", { class: "leg", role: "group", "aria-label": "Show one topic" }, live().map((w) => el("button", { type: "button", id: "o-" + w.id, class: w.id, "aria-pressed": String(only === w.id), onclick: () => { only = only === w.id ? "" : w.id; delete spot.days; draw(); } }, sq(), w.name)), el("span", { class: "amt", "aria-hidden": "true" }, "1", [1, 2, 3, 4].map((v) => el("i", { class: "l" + v })), "4+")));
-  planDay = dayKey(); drawPlan(); drawTv(); drawHeat(); drawNow(); drawNotes();
+  planDay = dayKey(); drawPlan(); drawNew(); drawTv(); drawHeat(); drawNow(); drawNotes();
   const rv = review(); $("review-n").textContent = rv.moved.length + (rv.moved.length === 1 ? " project" : " projects") + " moved forward";
   $("all-pages").textContent = "All " + pages().length + " pages";
   $("sh-link").hidden = !shared; if (shared) $("sh-link").replaceChildren("Shared assets: " + shared.items.length, drafted() ? el("span", { class: "sy warn" }, drafted() + " drafted") : el("span", { class: "sy bad" }, shared.items.filter(differs).length + " differ"));
@@ -313,7 +313,7 @@ function drawToday() {
 
 function awayText() {
   const off = data.projects.filter(hidden), next = dates(off)[0];
-  return [off.length ? off.length + " hidden" + (next ? ", next date " + short(next.on) : "") + ". " : "", el("u", {}, "Choose projects")];
+  const wait = off.reduce((n, p) => n + (mood(p) === "needs-you" ? p.asks.filter((a) => !ticked(p.id, a.k)).length : 0), 0); return [off.length ? off.length + " hidden" + (wait ? ", " + wait + (wait === 1 ? " step" : " steps") + " waiting there" : "") + (next ? ", next date " + short(next.on) : "") + ". " : "", el("u", {}, "Choose projects")];
 }
 
 // ---- projects ----
@@ -702,12 +702,44 @@ function nowSheet() {
 function drawNow() {
   if (PUBLIC) return; const on = nowOn(), w = tasks("w"), rd = tasks("r"), s_ = tasks("s"), t = taskSet(), at_ = t?.checked ? new Date(t.checked) : null, asOf = at_ ? "Claude's tasks were read " + (iso(at_) === iso(new Date()) ? "at " + at_.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "on " + short(iso(at_))) + (freshRead() ? "" : ", so they may have moved on") + ". Tap one to open its channel." : "";
   $("nw-all").textContent = w.length + rd.length + s_.length ? "All " + (on.length + w.length + rd.length + s_.length) : ""; $("nw-list").replaceChildren(); $("nw-full").replaceChildren();
-  if (view === "today") $("nw-list").replaceChildren(...on.map(onRow), ...w.slice(0, on.length > 1 ? 2 : 3).map(taskRow), pickNow());
+  if (view === "today") $("nw-list").replaceChildren(...on.map(onRow), ...(at_ && Date.now() - at_ < 2 * DAY ? w.slice(0, on.length > 1 ? 2 : 3).map(taskRow) : []), pickNow());
   if (view !== "now") return;
   const part = (k, name, rows) => rows.length ? el("section", { class: "grp" }, el("div", { class: "ph" }, foldH("nw-" + k, name, el("span", {}, String(rows.length)))), shutG("nw-" + k) ? null : rows) : null;
   $("nw-full").replaceChildren(...[el("section", { class: "grp" }, el("div", { class: "ph" }, el("h2", {}, "You")), on.map(onRow), pickNow()), part("w", "Claude is working on", w.map(taskRow)), part("r", "Ready for you", rd.map(taskRow)), part("s", "Stopped", s_.map(taskRow))].filter(Boolean)); $("nw-note").textContent = asOf;
 }
 setInterval(() => { if (view === "today" && planDay && planDay !== dayKey() && !$("sheet").open && !document.hidden) draw(); document.querySelectorAll("[data-at]").forEach((n) => { n.textContent = since(n.dataset.at); }); if (["today", "now", "projects"].includes(view) && !$("sheet").open && !document.hidden && [...liveIds()].join() !== liveSig) { liveSig = [...liveIds()].join(); draw(); } }, 30000);
+
+// ---- what's new since your last visit: written news, and new work the GitHub check finds ----
+let visit = null, lastTry = 0; // from = the visit before this one. A break of an hour starts a new visit.
+function visited() {
+  if (PUBLIC || !db || !data) return; const m = mark("seen"), t = Date.now(); if (m.now && t - Date.parse(m.now) < 36e5) { visit = m.from || ""; return; }
+  if (t - lastTry < 36e5) return; lastTry = t; visit = m.now || mark("view").at || "";
+  marks.seen = { from: visit, now: new Date().toISOString(), at: new Date().toISOString() }; db.doc("marks/seen").set({ ...marks.seen }).catch(() => {});
+}
+const newsOf = (p) => {
+  const l = (p.news || []).filter((x) => x?.t && x.at), top = l.map((x) => iso(new Date(x.at))).sort().pop() || "";
+  return [...l, ...(/^GitHub: new (work|repo)/.test(p.lastWhat || "") && p.last > top ? [{ at: new Date(+day(p.last) + DAY - 1).toISOString(), t: /repo$/.test(p.lastWhat) ? "New repo on GitHub" : "New work on GitHub", u: repoOf(p)?.u, day: 1 }] : [])].map((x) => ({ ...x, p }));
+};
+const newsAll = () => PUBLIC ? [] : data.projects.flatMap((p) => newsOf(p).filter((x) => !hidden(p) || x.first && mark("view").hide?.[p.id] === undefined)).filter((x) => until(iso(new Date(x.at))) > -30).sort((a, b) => b.at.localeCompare(a.at));
+const isFresh = (x) => (x.on && x.on > x.at ? x.on : x.at) > visit;
+const freshNews = () => visit ? newsAll().filter(isFresh) : [];
+const clock = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const sinceText = () => { if (!visit) return "The last 30 days"; const d = new Date(visit), k = iso(d), n = until(k); return "Since " + (n === 0 ? "" : n === -1 ? "yesterday, " : n > -7 ? fmt(d, { weekday: "long" }) + ", " : short(k) + ", ") + clock(d); };
+const picOf = (x) => { const l = x.p.links.find((l) => l.u === x.u && l.img) || (x.u ? null : x.p.links.find((l) => l.img)); return el("span", { class: "wp" }, l ? el("img", { src: l.img, alt: "", loading: "lazy", width: 72, height: 45 }) : logo(x.p)); };
+function drawNew() {
+  const l = newsAll(), f = freshNews(), box = $("wn"); box.hidden = !f.length;
+  if (f.length) {
+    const ps = [...new Set(f.map((x) => x.p))], d = new Date(visit), n = until(iso(d));
+    box.replaceChildren(el("span", { class: "wns", "aria-hidden": "true" }, ps.slice(0, 3).map((p) => picOf({ p }))), el("span", {}, el("b", {}, f.length === 1 ? "1 new thing" : f.length + " new things"), el("small", {}, (ps.length === 1 ? ps[0].name.replace(/ \(.*/, "") : "In " + ps.length + " projects") + " since " + (n === 0 ? clock(d) : n === -1 ? "yesterday" : n > -7 ? fmt(d, { weekday: "long" }) : short(iso(d))))), icon('<path d="m6 3.500 4.500 4.500L6 12.500"/>', "go"));
+  }
+  if (view !== "new") return; const by_ = {}; l.forEach((x) => { const k = iso(new Date(x.at)); (by_[k] ||= []).push(x); });
+  $("wn-none").hidden = !!l.length;
+  $("wn-list").replaceChildren(...Object.keys(by_).sort().reverse().map((k) => el("section", { class: "grp" }, el("div", { class: "ph" }, el("h2", {}, until(k) === 0 ? "Today" : until(k) === -1 ? "Yesterday" : fmt(day(k), { weekday: "long", month: "short", day: "numeric" }))), by_[k].map((x) => {
+    const kids = [el("span", { class: "wq" }, picOf(x), visit && isFresh(x) && el("i", { class: "wd_", role: "img", "aria-label": "New" })), el("span", {}, el("b", {}, x.p.name.replace(/ \(.*/, "")), el("small", {}, x.t)), safe(x.u) ? icon(OUT, "go") : icon('<path d="m6 3.500 4.500 4.500L6 12.500"/>', "go")];
+    return safe(x.u) ? out({ class: "wr " + x.p.world }, x.u, ...kids) : el("a", { class: "wr " + x.p.world, href: "#" + x.p.id }, ...kids);
+  }))));
+  const t = new Date(data.lastChecked); $("wn-foot").replaceChildren("Last read " + (iso(t) === iso(new Date()) ? "today" : "on " + short(iso(t))) + " at " + clock(t) + ". ", safe(data.ask) ? out({ class: "ul" }, data.ask, "Ask for an update") : "");
+}
 
 // ---- sticky notes: each one is its own record, so two devices don't overwrite each other ----
 const PUBLIC = document.documentElement.hasAttribute("data-public");
@@ -1009,19 +1041,19 @@ function infoSheet() {
     el("details", { style: "margin-top:6px" }, el("summary", {}, "How to read it"), el("ul", { class: "txt" },
       ORDER.slice(0, 4).map((m, i) => el("li", {}, MOODS[m] + ": " + ["only you can take the next step.", "work was seen in the " + data.activeDays + " days before the last check.", "nothing seen since its last date.", "delivered, or its date has passed."][i])),
       el("li", {}, "Dial: each ring is a project and each piece is a week, brighter when you worked more days. The white hand is today."), el("li", {}, "Timeline: work is on the left of the white line, and due dates are on the right. Tap the top bars to see one day."), el("li", {}, "Blocks: the bigger the block, the more you worked on it lately, or the more is in it if you put Biggest first."), el("li", {}, "Levels: each bar is a project, and each block is a day worked."), el("li", {}, "Stream: each band is a topic, wider in weeks with more work."), el("li", {}, "On Pages, the same views show how many pages each project has. Tap a project to see its pages and copy their links."), el("li", {}, "Heat map: each square is one day, in the color and shape of its busiest topic."), el("li", {}, "A lock marks a private repo, which opens only when you're signed in to GitHub."), el("li", {}, "Activity counts days with a GitHub commit or a project's latest page update. Automatic updates are left out."),
-      el("li", {}, "Your steps, ticks, pins, priorities, target dates, notes, hidden projects and design are saved here. They don't change your repos, channels or tasks."), el("li", {}, "Dates, activity and new repos come from GitHub when Claude checks. Summaries and next steps are from " + short(data.textChecked) + "."), el("li", {}, "Smart puts first what is due, pinned or high priority, then what you worked on most and most recently."), !PUBLIC && el("li", {}, "Today's plan holds up to three steps. What you don't finish can carry over the next day."), el("li", {}, "On a keyboard, press N for a new step, M for a note, P to plan your day and / to search."))),
+      el("li", {}, "Your steps, ticks, pins, priorities, target dates, notes, hidden projects and design are saved here. They don't change your repos, channels or tasks."), el("li", {}, "Dates, activity and new repos come from GitHub when Claude checks. Summaries and next steps are from " + short(data.textChecked) + "."), !PUBLIC && el("li", {}, "What's new counts from your last visit, and a break of an hour starts a new one."), el("li", {}, "The arrow beside a step opens the place where you do it."), el("li", {}, "Smart puts first what is due, pinned or high priority, then what you worked on most and most recently."), !PUBLIC && el("li", {}, "Today's plan holds up to three steps. What you don't finish can carry over the next day."), el("li", {}, "On a keyboard, press N for a new step, M for a note, P to plan your day and / to search."))),
     el("details", {}, el("summary", {}, "What may be missing"), el("p", {}, "Read from " + data.read + "."), el("ul", { class: "txt", style: "margin-top:10px" }, data.gaps.map((g) => el("li", {}, g))))));
   paint();
 }
 
 function drawMenu() { // everything that isn't on the first two screens
   const go_ = (t, n, h) => typeof h === "string" ? el("a", { href: "#" + h }, t, el("span", {}, n)) : el("button", { type: "button", onclick: h }, t, el("span", {}, n)), rv = review();
-  $("menu").replaceChildren(...[go_("Coming up", dates().length ? "Next " + short(dates()[0].on) : "", "timeline"), go_("Weekly review", rv.moved.length + " moved", reviewSheet), go_("Breakdown", "", "breakdown"), go_("Shared", shared ? String(shared.items.length) : "", "shared"), !PUBLIC && go_("Working on now", String(nowOn().length + tasks("w").length || ""), "now"), !PUBLIC && go_("Notes", String(notes().length || ""), "notes"),
+  $("menu").replaceChildren(...[!PUBLIC && newsAll().length && go_("What's new", freshNews().length ? freshNews().length + " new" : "", "new"), go_("Coming up", dates().length ? "Next " + short(dates()[0].on) : "", "timeline"), go_("Weekly review", rv.moved.length + " moved", reviewSheet), go_("Breakdown", "", "breakdown"), go_("Shared", shared ? String(shared.items.length) : "", "shared"), !PUBLIC && go_("Working on now", String(nowOn().length + tasks("w").length || ""), "now"), !PUBLIC && go_("Notes", String(notes().length || ""), "notes"),
     go_("Choose projects", data.projects.filter(hidden).length + " hidden", pickSheet), go_("Design", TV.find((x) => x[0] === tv())[1] + ", " + PAL[ds("colors")][0], designSheet), go_("Settings", "", infoSheet)].filter(Boolean));
 }
 
 // ---- moving around ----
-const VIEWS = ["today", "projects", "chats", "notes", "now", "menu", "pages", "shared", "timeline", "breakdown"], TABS = { today: "today", projects: "projects", pages: "pages", chats: "chats" };
+const VIEWS = ["today", "projects", "chats", "notes", "now", "new", "menu", "pages", "shared", "timeline", "breakdown"], TABS = { today: "today", projects: "projects", pages: "pages", chats: "chats" };
 function go(h) { if (location.hash === "#" + h) route(); else location.hash = h; }
 function route() {
   const h = location.hash.slice(1);
@@ -1040,9 +1072,9 @@ function frame() {
   dress();
   document.documentElement.dataset.today = tv();
   const w = data.worlds.find((x) => x.id === topic);
-  $("h").textContent = w ? w.name : { today: "Today", menu: "More", projects: "Projects", pages: "Pages", shared: "Shared", timeline: "Timeline", breakdown: "Breakdown", chats: "Chats", notes: "Notes", now: "Working on now" }[view];
+  $("h").textContent = w ? w.name : { today: "Today", menu: "More", projects: "Projects", pages: "Pages", shared: "Shared", timeline: "Timeline", breakdown: "Breakdown", chats: "Chats", notes: "Notes", now: "Working on now", new: "What's new" }[view];
   const n = shown().filter((p) => !w || p.world === w.id).length;
-  $("sub").textContent = view === "menu" ? "" : view === "today" ? fmt(new Date(), { weekday: "long", month: "long", day: "numeric" }) : view === "projects" ? n + (n === 1 ? " project" : " projects") : view === "pages" ? "Websites" : view === "chats" ? "Open any of them in Claude" : view === "now" ? "You and Claude" : view === "notes" ? "Tap one to change it" : view === "shared" ? "What projects reuse" : view === "timeline" ? "Activity and dates" : "Where your work goes";
+  $("sub").textContent = view === "menu" ? "" : view === "today" ? fmt(new Date(), { weekday: "long", month: "long", day: "numeric" }) : view === "projects" ? n + (n === 1 ? " project" : " projects") : view === "pages" ? "Websites" : view === "chats" ? "Open any of them in Claude" : view === "new" ? sinceText() : view === "now" ? "You and Claude" : view === "notes" ? "Tap one to change it" : view === "shared" ? "What projects reuse" : view === "timeline" ? "Activity and dates" : "Where your work goes";
   for (const v of VIEWS) $("v-" + v).hidden = v !== view;
   for (const v of ["today", "projects", "pages", "chats", "menu"]) if ((TABS[view] || "menu") === v) $("t-" + v).setAttribute("aria-current", "page"); else $("t-" + v).removeAttribute("aria-current");
   $("topics").replaceChildren(el("p", {}, "Topics"), ...live().map((x) => el("a", { href: "#in-" + x.id, class: x.id, "aria-current": topic === x.id ? "page" : null }, sq(), x.name, el("span", { class: "n" }, String(shown().filter((p) => p.world === x.id).length)))),
@@ -1053,7 +1085,7 @@ function draw() {
   const f = document.activeElement?.id;
   if (topic && !live().some((w) => w.id === topic)) topic = "";
   frame();
-  if (view === "today") drawToday(); else if (view === "projects") drawProjects(); else if (view === "menu") drawMenu(); else if (view === "pages") drawPages(); else if (view === "shared") drawShared(); else if (view === "chats") drawChats(); else if (view === "notes") drawNotes(); else if (view === "now") drawNow(); else if (view === "timeline") drawTimeline(); else drawBreakdown();
+  if (view === "today") drawToday(); else if (view === "projects") drawProjects(); else if (view === "menu") drawMenu(); else if (view === "pages") drawPages(); else if (view === "shared") drawShared(); else if (view === "chats") drawChats(); else if (view === "notes") drawNotes(); else if (view === "now") drawNow(); else if (view === "new") drawNew(); else if (view === "timeline") drawTimeline(); else drawBreakdown();
   paint();
   const s = $("sheet"); if (s.open && s.dataset.kind.startsWith("p-") && f !== "note" && f !== "target") projectSheet(by[s.dataset.kind.slice(2)]);
   if (s.open && s.dataset.kind === "pick") pickSheet();
