@@ -5,7 +5,7 @@
 <title>Project manager</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..800&family=Geist:wght@400..700&family=Instrument+Sans:wdth,wght@75..100,400..700&family=Geist+Mono:wght@400..700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=7823f9d6">
+<link rel="stylesheet" href="style.css?v=da89e1d8">
 </head>
 <body>
 <nav aria-label="Main" class="band">
@@ -90,18 +90,27 @@
   </section>
 
   <section id="v-donna" aria-labelledby="h" hidden>
-    <div class="band"><div class="seg sw2 sw3" role="group" aria-label="Donna"><a href="#donna">Ask</a><a href="#office">Office</a><a href="#chats">Chats</a></div></div>
+    <div class="band"><div class="seg sw2 sw3" role="group" aria-label="Donna"><a href="#donna">Ask</a><a href="#yap">Yap</a><a href="#office">Office</a><a href="#chats">Chats</a></div></div>
     <div class="in dnw"><div id="dn-log" role="log" aria-label="Donna"></div>
-      <form id="dn-f"><textarea id="dn-q" rows="1" maxlength="4000" placeholder="Ask Donna, or give her a goal" aria-label="Message to Donna"></textarea><button type="submit" id="dn-go" aria-label="Send"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4.500M4.800 9.500 10 4.300l5.200 5.200"/></svg></button></form></div>
+      <form id="dn-f"><textarea id="dn-q" rows="1" maxlength="4000" placeholder="Ask, or give a goal" aria-label="Message to Donna"></textarea><button type="button" class="mic" id="dn-mic" aria-label="Speak" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a2.400 2.400 0 0 1 2.400 2.400v4.200a2.400 2.400 0 0 1-4.800 0V5.400A2.400 2.400 0 0 1 10 3zM5 9.500a5 5 0 0 0 10 0M10 14.500V17"/></svg></button><button type="submit" id="dn-go" aria-label="Send"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4.500M4.800 9.500 10 4.300l5.200 5.200"/></svg></button></form></div>
   </section>
 
+  <section id="v-yap" aria-labelledby="h" hidden>
+    <div class="band"><div class="seg sw2 sw3" role="group" aria-label="Donna"><a href="#donna">Ask</a><a href="#yap">Yap</a><a href="#office">Office</a><a href="#chats">Chats</a></div></div>
+    <div class="in yp"><form id="yp-f"><div class="ypb"><textarea id="yp-q" maxlength="8000" rows="5" placeholder="Say it however it comes out" aria-label="Your rough idea"></textarea><button type="button" class="mic" id="yp-mic" aria-label="Speak" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a2.400 2.400 0 0 1 2.400 2.400v4.200a2.400 2.400 0 0 1-4.800 0V5.400A2.400 2.400 0 0 1 10 3zM5 9.500a5 5 0 0 0 10 0M10 14.500V17"/></svg></button></div><div id="yp-o"></div><div class="go"><button type="submit" class="btn main" id="yp-go">Convert</button></div></form><div id="yp-out" aria-live="polite"></div></div>
+  </section>
+
+  <section id="v-focus" aria-labelledby="h" hidden><div class="in fc"><div id="fc-top"></div><div id="fc-log"></div></div></section>
+
+  <section id="v-accounts" aria-labelledby="h" hidden><div class="in"><div id="ac-list"></div><p id="ac-note" class="soft small"></p></div></section>
+
   <section id="v-office" aria-labelledby="h" hidden>
-    <div class="band"><div class="seg sw2 sw3" role="group" aria-label="Donna"><a href="#donna">Ask</a><a href="#office">Office</a><a href="#chats">Chats</a></div></div>
+    <div class="band"><div class="seg sw2 sw3" role="group" aria-label="Donna"><a href="#donna">Ask</a><a href="#yap">Yap</a><a href="#office">Office</a><a href="#chats">Chats</a></div></div>
     <div class="in"><div id="of-top"></div><div id="of-list"></div><p class="soft small" id="of-note"></p></div>
   </section>
 
   <section id="v-chats" aria-labelledby="h" hidden>
-    <div class="band"><div class="seg sw2 sw3" role="group" aria-label="Donna"><a href="#donna">Ask</a><a href="#office">Office</a><a href="#chats">Chats</a></div>
+    <div class="band"><div class="seg sw2 sw3" role="group" aria-label="Donna"><a href="#donna">Ask</a><a href="#yap">Yap</a><a href="#office">Office</a><a href="#chats">Chats</a></div>
       <div class="go" id="ch-go"></div>
       <input id="ch-q" class="find" type="search" placeholder="Search chats" aria-label="Search chats" autocomplete="off">
       <div id="ch-kind" class="tabs" role="group" aria-label="Filter by kind"></div>
@@ -222,6 +231,6 @@
 <div id="toast" role="status" aria-live="polite" hidden><span></span><button type="button" id="undo">Undo</button></div>
 <script src="local.js?v=d64b55d6"></script>
 <script src="logos.js?v=62443df4"></script>
-<script src="app.js?v=940fc4aa"></script>
+<script src="app.js?v=f01d3447"></script>
 </body>
 </html>
